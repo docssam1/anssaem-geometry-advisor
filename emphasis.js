@@ -1,5 +1,6 @@
 (()=>{
  const conditions=[
+   /(?:길이|넓이|부피)의 비가 *\d+(?:[：:] *\d+)+|(?:각 )?반원의 중심|(?:큰 )?원의 지름|길이가 모두 같을 때|거꾸로 세웠을 때|원기둥 부분만큼|\d+의 위치를 *\(\d+, *\d+\)로|중점이고|수선이다/g,
    /(?:서로 |각각 )?(?:평행한|수직인|서로 다른|겹치지 않는|중복되지 않는|같은 크기의|크기가 같은) (?:두 |세 |네 )?[가-힣]+?(?=을 |를 |이 |가 |의 |[,.]| )/g,
    /(?:[가-힣]+의 )?(?:길이|넓이|높이|거리|크기|반지름|지름|둘레|부피|두께|무게|확률|한 변)(?:가|이|는|은|의|보다)? *(?:각각 )?\d+(?:[./]\d+)? *(?:[cmk]+[²³]?|˚|°|배|%|만큼)?/g,
    /(?:가장 (?:많|적|크|작|짧|길)[가-힣]*|최대|최소|최단)(?: (?:개수|거리|길이|몇 개|때|경우))?/g,
@@ -24,6 +25,8 @@
      for(const term of fixed[0])add(text.lastIndexOf(term),text.lastIndexOf(term)+term.length,'given');
      add(text.lastIndexOf(fixed[1]),text.lastIndexOf(fixed[1])+fixed[1].length,'goal');
    }else{
+     const alternate=text.match(/(?:길이|넓이|부피)의 비를 간단한 자연수의 비로 나타내시오|물의 높이를 하시오|\d+의 위치를 나타내시오/);
+     if(alternate)add(alternate.index,alternate.index+alternate[0].length,'goal');
      const stop=text.lastIndexOf('구하시오');
      if(stop>0){
        const part=text.slice(0,stop+4),m=part.match(goal);
