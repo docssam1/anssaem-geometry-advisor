@@ -40,6 +40,6 @@
  friend.innerHTML=window.geoMascot(1);
  sequence(map,document.querySelector('#guide-play'),steps,'.map-caption p','학습 안내',3000,i=>{
    for(const prop of ['--x','--y'])friend.style.setProperty(prop,steps[i].style.getPropertyValue(prop));
-   map.style.setProperty('--offset',340-i*109);
+   map.style.setProperty('--offset',String(trailLength*(1-i/(steps.length-1))));
  });
 })();

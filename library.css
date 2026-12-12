@@ -13,3 +13,6 @@ main{max-width:1320px;margin:auto;padding:0 clamp(18px,4vw,58px)}.library-title{
 
 
 .unit-name small{display:block;font-size:11px;letter-spacing:0;color:#716760;margin-top:3px;font-weight:500}.unit-button[aria-current="true"]{border-color:var(--book-accent);background:var(--book-wash,#fafafa)}
+
+.mascot-greeting{max-width:116px;white-space:normal;text-align:center;line-height:1.2;word-break:keep-all}
+@media(max-width:650px){.book-card{min-width:0}.book-card-copy{min-width:0}.book-card-bottom{min-width:0}.chapter-count{min-width:0}.open-book{flex:none;white-space:nowrap}}

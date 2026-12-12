@@ -16,4 +16,23 @@
   function notice(message){const toast=$('library-toast');toast.textContent=message;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),2200)}
   $('home-link').onclick=e=>{e.preventDefault();selected=null;show('home')};$('back-to-books').onclick=$('back-to-books-bottom').onclick=()=>{selected=null;show('home')};
   renderBooks();
+  const mascotVoices=[
+    ['수의 관계를 식으로!','비율도 차근차근!','조건을 계산으로!','먼저 기준을 찾아요!'],
+    ['도형 위에 표시해요!','경우를 빠짐없이!','같은 부분을 찾아요!','그림부터 정리해요!'],
+    ['조건을 표로 정리!','규칙을 따라가요!','예외도 놓치지 마요!','단서를 연결해요!']
+  ];
+  const bubbles=[...document.querySelectorAll('#book-grid .mascot-greeting')];
+  bubbles.forEach((bubble,index)=>bubble.textContent=mascotVoices[index][0]);
+  let voiceStep=0;
+  setInterval(()=>{
+    if(document.hidden)return;
+    voiceStep++;
+    bubbles.forEach((bubble,index)=>{
+      const phrases=mascotVoices[index];
+      bubble.textContent=phrases[voiceStep%phrases.length];
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        bubble.animate([{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,easing:'ease-out'});
+      }
+    });
+  },2800);
 })();

@@ -7,8 +7,8 @@
   <meta name="description" content="안쌤 경시사고력 어드바이저에서 세 권의 교재를 골라 단원별로 공부해요.">
   <title>안쌤 경시사고력 어드바이저</title>
   <link rel="icon" href="info_logo.png" type="image/png">
-  <link rel="stylesheet" href="library.css?v=2">
-  <link rel="stylesheet" href="guide.css?v=3">
+  <link rel="stylesheet" href="library.css?v=3">
+  <link rel="stylesheet" href="guide.css?v=4">
 </head>
 <body>
   <div class="brand-intro" id="brand-intro" aria-hidden="true"><img src="info_logo.png" alt=""></div>
@@ -25,10 +25,34 @@
         <div class="shelf-heading"><div><p class="eyebrow">교재 선택</p><h2 id="shelf-title">공부할 책을 골라요</h2></div><span class="shelf-count">01 — 03</span></div>
         <div class="book-grid" id="book-grid"></div>
       </section>
+      <section class="video-guide" aria-labelledby="video-title">
+        <div class="video-copy">
+          <p class="eyebrow">생각하는 황소 초등 입학 테스트 대비</p>
+          <h2 id="video-title">계산하기 전에,<br>읽고 구조를 세워요.</h2>
+          <p>2019·2024·2025 기출 예시를 함께 살펴보며, 낯선 문제를 풀 때 필요한 세 가지 사고 흐름을 소개합니다.</p>
+          <ol class="thinking-steps" aria-label="영상에서 소개하는 문제 해결의 세 단계">
+            <li><b>읽기</b><span>문장의 기준·조건·예외 찾기</span></li>
+            <li><b>구조화</b><span>조건을 표·그림·식으로 나타내기</span></li>
+            <li><b>적용</b><span>풀이 흐름을 낯선 문제에 이어가기</span></li>
+          </ol>
+          <div class="video-actions">
+            <a class="video-action-primary" href="#book-shelf">세 권 교재 살펴보기</a>
+            <a class="video-action-secondary" href="https://hs.gfieldacademy.net/promo/" target="_blank" rel="noopener">황소 대비 모의고사 보기</a>
+          </div>
+        </div>
+        <figure class="promo-player">
+          <video controls playsinline preload="metadata" poster="media/anssem-hs-final-10min-poster.jpg" aria-label="안쌤 경시사고력 교재로 황소 초등 대비하기">
+            <source src="media/anssem-hs-final-10min.mp4" type="video/mp4">
+            <track kind="captions" src="media/anssem-hs-final-10min.vtt" srclang="ko" label="한국어 자막" default>
+            영상을 재생할 수 없는 브라우저입니다.
+          </video>
+          <figcaption>독쌤이 기출 예시로 설명하는 안쌤 경시사고력 세 권의 활용법</figcaption>
+        </figure>
+      </section>
       <section class="series-guide" aria-labelledby="guide-title">
         <div class="series-copy">
-          <h2 id="guide-title">초등 황소 선발부터 <br>수학 경시대회까지</h2>
-          <p>안쌤의 경시사고력 초등 수학은 초등 고학년과 중학생을 위한 경시 입문서예요. 초등 황소 선발과 전국 수학 학력경시대회(성대경시), 한국수학경시대회(KMC), 한국주니어수학올림피아드(KJMO)를 준비할 때 활용해 보세요.</p>
+          <h2 id="guide-title">황소 초등 대비부터<br>수학 경시까지</h2>
+          <p>대수·문제 해결력·기하＋조합 세 권으로 생각하는 황소 초등 입학 테스트와 수학 경시를 준비해요. 문제의 기준과 조건을 읽고, 표·그림·식으로 구조화한 뒤 처음 보는 상황에도 적용하는 연습을 합니다.</p>
           <div class="book-talk" role="group" aria-label="캐릭터가 소개하는 세 권의 교재">
             <div class="talk-heading"><h3>우리 책을 소개할게!</h3><button type="button" id="talk-play">소개 재생</button></div>
             <div class="speech">
@@ -47,20 +71,22 @@
           <div class="map-head"><h3>이렇게 공부해요</h3><button type="button" id="guide-play">안내 재생</button></div>
           <div class="map-track">
             <svg aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none" fill="none">
-              <path id="trail" d="M44 126 C72 127 107 96 148 96 S215 66 252 66 S319 36 356 36" stroke="#b6c5db" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/>
-              <use href="#trail" class="travel" stroke="#255eb3" stroke-width="3" stroke-dasharray="340" stroke-linecap="round"/>
+              <path id="trail" d="M25 125 C60 125 67 100 105 100 S145 75 185 75 S225 51 265 51 S307 27 375 25" stroke="#b6c5db" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/>
+              <use href="#trail" class="travel" stroke="#255eb3" stroke-width="3" stroke-dasharray="440" stroke-linecap="round"/>
             </svg>
             <span id="guide-friend" aria-hidden="true"></span>
-            <button type="button" style="--x:11%;--y:84%" aria-current="step"><b>1</b>필수 유형</button>
-            <button type="button" style="--x:37%;--y:64%"><b>2</b>힌트와 풀이</button>
-            <button type="button" style="--x:63%;--y:44%"><b>3</b>유사문제</button>
-            <button type="button" style="--x:89%;--y:24%"><b>4</b>기출문제</button>
+            <button type="button" style="--x:7%;--y:84%" aria-current="step"><b>1</b>읽기</button>
+            <button type="button" style="--x:29%;--y:67%"><b>2</b>표시</button>
+            <button type="button" style="--x:50%;--y:51%"><b>3</b>구조</button>
+            <button type="button" style="--x:71%;--y:35%"><b>4</b>연습</button>
+            <button type="button" style="--x:93%;--y:18%"><b>5</b>적용</button>
           </div>
           <div class="map-caption">
-            <p>필수 유형부터 풀어요. 주어진 조건과 구하려는 것에 밑줄을 그어 보세요.</p>
-            <p hidden>막히면 힌트부터 보세요. 손글씨 풀이와 내 풀이를 비교해 봐요.</p>
-            <p hidden>답을 쓰기 전에도 유사문제를 바로 풀 수 있어요. 다시 풀 문제는 오답노트에 저장하세요.</p>
-            <p hidden>대회 기출문제를 따로 구해 시간을 재고 풀어 봐요. 틀린 유형은 교재에서 다시 찾아봐요.</p>
+            <p>문장을 천천히 읽으며 기준·조건·예외를 표시하고 무엇을 구하는지 먼저 찾아요.</p>
+            <p hidden>조건을 표·그림·식으로 다시 나타내 관계를 한눈에 보이게 정리해요.</p>
+            <p hidden>대표 유형의 손글씨 풀이를 순서대로 보며 각 단계가 왜 필요한지 확인해요.</p>
+            <p hidden>연습문제에 같은 사고 흐름을 적용하고 숫자와 상황이 달라진 변형도 풀어요.</p>
+            <p hidden>실력 기르기 문제를 먼저 스스로 풀고 유사문제로 같은 원리를 다시 연습해요.</p>
           </div>
         </div>
       </section>
@@ -82,7 +108,7 @@
   <div class="toast" id="library-toast" role="status" aria-live="polite"></div>
   <script src="characters.js"></script>
   <script src="reader.js?v=7"></script>
-  <script src="library.js?v=2"></script>
-  <script src="guide.js?v=3"></script>
+  <script src="library.js?v=3"></script>
+  <script src="guide.js?v=4"></script>
 </body>
 </html>
