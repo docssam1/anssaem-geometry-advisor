@@ -1,16 +1,16 @@
 (function(root){
   'use strict';
-  const names=['점이','선이','각이','삼각','사각','동그리','닮음이','쌓기'];
+  const names=['각이','삼각이','사각이','동그리','닮음이','조각이','입체이','쌓기'];
   const colors=['#f27db1','#f398b8','#ec78a9','#f2a284','#6f76aa','#5ca99a','#b080bd','#d49347'];
   const motifs=[
-    '<circle cx="66" cy="75" r="20"/>',
-    '<rect x="39" y="54" width="54" height="43" rx="20"/><path d="M48 91L84 61" fill="none" stroke="#fff" stroke-width="5"/>',
-    '<path d="M40 95L91 52L91 95Z"/>',
-    '<path d="M66 49L94 95H38Z"/>',
-    '<path d="M43 56L89 56L96 94L39 94Z"/>',
+    '<path d="M39 96L67 51L96 96Z"/>',
+    '<path d="M66 47L98 99H34Z"/>',
+    '<path d="M43 57L90 57L97 96L38 96Z"/>',
     '<circle cx="66" cy="76" r="29"/>',
-    '<path d="M39 91L57 58L72 91Z M68 91L84 64L99 91Z"/>',
-    '<path d="M39 96V78H57V96 M58 96V59H77V96 M78 96V43H98V96Z"/>'
+    '<path d="M35 94L51 62L66 94Z M66 94L82 62L98 94Z"/>',
+    '<path d="M40 61L64 51L77 68L96 66L91 92L70 99L55 84L38 91Z"/>',
+    '<path d="M42 66L67 51L94 65L69 81Z M42 66V94L69 109V81 M69 81L94 65V93L69 109Z"/>',
+    '<path d="M38 97V79H57V97 M58 97V60H77V97 M78 97V43H98V97Z"/>'
   ];
   function geoMascot(index){
     const i=((Number(index)||0)%8+8)%8,c=colors[i];
