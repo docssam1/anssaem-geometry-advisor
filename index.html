@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f279ae">
+  <title>안쌤 기하 어드바이저</title>
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="안쌤의 기하 조합 홈"><img src="info_logo.png" alt="안쌤 영재교육연구소"></a>
+      <span class="edition">기하＋조합</span>
+    </header>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">생각하는 힘이 자라는 시간</p>
+        <h1 id="hero-title">기하 탐험을<br><span>시작해 볼까요?</span></h1>
+        <p class="intro">궁금한 주제를 골라 문제를 풀어 보세요.<br>힌트를 보고, 풀이를 한 단계씩 따라갈 수 있어요.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><div class="hero-mascot" id="hero-mascot"></div><span class="spark spark-a">✦</span><span class="spark spark-b">＋</span><span class="spark spark-c">·</span></div>
+    </section>
+    <section class="topics" aria-labelledby="topics-title">
+      <div class="section-head"><div><p class="eyebrow">8가지 수학 놀이터</p><h2 id="topics-title">어떤 걸 풀어 볼까요?</h2></div><span class="section-note">카드를 누르면 연습 문제가 열려요</span></div>
+      <div class="topic-grid" id="topic-grid"></div>
+    </section>
+    <footer><span>안쌤의 경시 사고력 초등 수학</span><span>오늘도 한 문제씩, 차근차근</span></footer>
+  </main>
+
+  <dialog class="practice-modal" id="practice-modal" aria-labelledby="modal-title">
+    <div class="modal-head"><div><p class="eyebrow" id="modal-kicker">오늘의 연습</p><h2 id="modal-title">문제</h2></div><button class="icon-button close-button" type="button" aria-label="닫기">×</button></div>
+    <div class="modal-body"><div class="practice-character" id="modal-character"></div><p class="problem-prompt" id="problem-prompt"></p><div class="problem-figure" id="problem-figure"></div><div class="hint-box" id="hint-box" hidden></div><div class="solution-box" id="solution-box" aria-live="polite"></div></div>
+    <div class="modal-actions"><button class="button button-soft" id="hint-button" type="button">힌트 보기</button><button class="button button-dark" id="step-button" type="button">풀이 보기</button><button class="button button-pink" id="answer-button" type="button" hidden>정답 확인</button></div>
+  </dialog>
+  <div class="modal-backdrop" id="modal-backdrop" hidden></div>
+  <script src="characters.js"></script>
+  <script src="../practice.js"></script>
+  <script>
+    (() => {
+      const topics = [
+        ['점, 선, 각','01','점과 선이 만나면 어떤 일이 생길까요?','#f7cde0'],
+        ['삼각형','02','세 각과 변 사이의 비밀을 찾아요.','#f5d6cb'],
+        ['사각형','03','평행한 변과 넓이를 살펴봐요.','#eee0ba'],
+        ['원','04','원 위를 따라 생각을 펼쳐요.','#d8e9d9'],
+        ['닮음','05','크기가 달라도 같은 모양을 찾아요.','#d5e3f6'],
+        ['평면도형 응용','06','도형 속 규칙을 발견해요.','#eadcf5'],
+        ['겉넓이와 부피','07','입체도형을 여러 방향에서 봐요.','#d8e8eb'],
+        ['쌓기나무','08','쌓고, 세고, 모양을 읽어요.','#f2e2c9']
+      ];
+      const pages=[6,18,30,42,54,66,78,90];
+      const grid=document.getElementById('topic-grid');
+      document.getElementById('hero-mascot').innerHTML=window.geoMascot(0);
+      topics.forEach((topic,i)=>{
+        const card=document.createElement('button'); card.type='button'; card.className=`topic-card tone-${i}`; card.setAttribute('aria-label',`${topic[0]} 연습 문제 열기`);
+        card.innerHTML=`<span class="card-top"><span class="topic-no">${topic[1]}단원</span><span class="card-arrow" aria-hidden="true">↗</span></span><span class="topic-name">${topic[0]}</span><span class="topic-desc">${topic[2]}</span><span class="buddy" style="--buddy-bg:${topic[3]}">${window.geoMascot(i)}</span>`;
+        card.addEventListener('click',()=>openTopic(i)); grid.appendChild(card);
+      });
+      const dialog=document.getElementById('practice-modal'),backdrop=document.getElementById('modal-backdrop');
+      const prompt=document.getElementById('problem-prompt'),figure=document.getElementById('problem-figure'),hintBox=document.getElementById('hint-box'),solution=document.getElementById('solution-box');
+      const stepButton=document.getElementById('step-button'),answerButton=document.getElementById('answer-button'); let current=null,stepIndex=0;
+      function openTopic(i){
+        const original={id:`u${i+1}-p${pages[i]}-1`,unit:i+1,page:pages[i],number:1,title:topics[i][0],image:'',answer:'',solution:'',figure:''};
+        current=window.geoPractice?window.geoPractice(original,0):fallback(i);stepIndex=0;
+        document.getElementById('modal-title').textContent=topics[i][0];document.getElementById('modal-kicker').textContent=`${topics[i][1]}단원 · ${current.title}`;
+        document.getElementById('modal-character').innerHTML=window.geoMascot(i);prompt.textContent=current.prompt;figure.innerHTML=current.svg;hintBox.hidden=true;hintBox.textContent='힌트: '+current.hint;solution.innerHTML='';
+        stepButton.textContent='풀이 보기';stepButton.disabled=false;answerButton.hidden=true;dialog.showModal();backdrop.hidden=false;
+      }
+      function fallback(i){return {title:topics[i][0],prompt:'문제 자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요.',svg:'',hint:'조건을 그림에 표시한 뒤, 알고 있는 도형의 성질을 떠올려 보세요.',steps:[],answer:'연습 파일을 확인해 주세요.'};}
+      document.getElementById('hint-button').addEventListener('click',()=>{hintBox.hidden=false;});
+      stepButton.addEventListener('click',()=>{
+        const steps=current.steps||[];
+        if(stepIndex<steps.length){const item=steps[stepIndex];const row=document.createElement('p');row.className='solution-step';row.textContent=`${stepIndex+1}. ${item.text}`;solution.appendChild(row);if(item.marks&&figure.querySelector('svg'))figure.querySelector('svg').insertAdjacentHTML('beforeend',`<g class="step-mark">${item.marks}</g>`);stepIndex++;if(stepIndex>=steps.length){stepButton.textContent='풀이 완료';stepButton.disabled=true;answerButton.hidden=false;} }
+      });
+      answerButton.addEventListener('click',()=>{const a=document.createElement('p');a.className='final-answer';a.textContent=`정답  ${current.answer}`;solution.appendChild(a);answerButton.hidden=true;});
+      function close(){if(dialog.open)dialog.close();backdrop.hidden=true;}document.querySelector('.close-button').addEventListener('click',close);dialog.addEventListener('click',e=>{if(e.target===dialog)close();});dialog.addEventListener('close',()=>backdrop.hidden=true);document.addEventListener('keydown',e=>{if(e.key==='Escape')backdrop.hidden=true;});
+    })();
+  </script>
+</body>
+</html>
