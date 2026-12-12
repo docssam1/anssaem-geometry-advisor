@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const keyName='anssaem.books.reader.v1';
+const keyName='anssaem.books.reader.v2';
 const incoming=new URLSearchParams(location.hash.slice(1)).get('access');
 let secret=sessionStorage.getItem(keyName)||'';
 if(incoming){secret=incoming;history.replaceState(null,'',location.pathname+location.search)}
@@ -26,19 +26,24 @@ window.openReader=async (book,unit)=>{
  select.onchange=()=>openReader(book,+select.value);
  if(!viewer.open)viewer.showModal();
  function unlock(message){
- body.innerHTML='<form><h2>교재 열기</h2><p></p><label for="book-code">교재 열람 코드</label><input type="password" required autocomplete="off" id="book-code"><button>교재 열기</button></form>';
+ body.innerHTML='<form><h2>교재 열기</h2><p></p><label for="book-code">교재 열람 코드</label><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off" id="book-code"><button>교재 열기</button></form>';
  body.querySelector('p').textContent=message;
  body.querySelector('form').onsubmit=e=>{e.preventDefault();secret=body.querySelector('input').value.trim();openReader(book,unit)};
  }
  if(!secret)return unlock('교재 열람 코드를 입력하면 이 탭에서 세 권을 모두 열 수 있어요.');
  body.textContent='교재를 펼치고 있어요…';
  try{
+ const keyFile=await fetch('reader-key.bin',{cache:'no-store'});
+ if(!keyFile.ok)throw Error('열람 정보를 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
+ const wrapped=new Uint8Array(await keyFile.arrayBuffer());
  const res=await fetch('volumes/'+book+(book==='algebra'?'':unit)+'.bin');
  if(!res.ok)throw Error('자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
  const raw=new Uint8Array(await res.arrayBuffer());
  let plain;
  try{
- const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ const pin=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
+ const wrappingKey=await crypto.subtle.deriveKey({name:'PBKDF2',salt:wrapped.slice(0,16),iterations:600000,hash:'SHA-256'},pin,{name:'AES-GCM',length:256},false,['unwrapKey']);
+ const k=await crypto.subtle.unwrapKey('raw',wrapped.slice(28),wrappingKey,{name:'AES-GCM',iv:wrapped.slice(16,28)},'AES-GCM',false,['decrypt']);
  plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12));
  }catch{if(run===sequence){secret='';sessionStorage.removeItem(keyName);unlock('열람 코드를 다시 확인해 주세요.')}return}
  const html=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
