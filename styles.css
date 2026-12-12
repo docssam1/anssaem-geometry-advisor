@@ -25,3 +25,7 @@
 .board-step p{overflow-wrap:anywhere}
 .answer-row input{min-width:0}
 .answer-row button{white-space:nowrap}
+.practice-question mark{color:inherit;background:none}
+.practice-question .geo-given{background:linear-gradient(transparent 55%,#ffe985 55%,#ffe985 94%,transparent 94%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.practice-question .geo-goal{color:#174e9b;text-decoration:underline;text-decoration-color:#407cce;text-decoration-thickness:2px;text-underline-offset:4px}
+.geo-given math{background:#fff0ab;border-radius:3px}

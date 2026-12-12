@@ -21,7 +21,11 @@ function lines(q){const all=String(q.solution||'').replace(/\u0000/g,'').split(/
 function bbox(q){let f=Array.isArray(q.figure)?q.figure.map(Number):[.69,.32,.26,.62];let[x,y,w,h]=f;if(Math.max(x,y,w,h)>1){x/=1000;y/=1000;w/=1000;h/=1000}x=Math.max(0,Math.min(.98,x));y=Math.max(0,Math.min(.98,y));w=Math.max(.02,Math.min(1-x,w));h=Math.max(.02,Math.min(1-y,h));return{x:x*1000,y:y*1000,w:w*1000,h:h*1000}}
 function marksFor(q,step,explanation=''){
  if(q.typeset){
-   const labels=(q.anchors||[]).filter(([label])=>explanation.replace(/\s/g,'').includes(label.replace(/\s/g,'')));
+   if(q.id==='u1-p6-1'||q.id==='u1-p6-2'){
+     const first=q.id==='u1-p6-1';
+     const points=first?[[211,648],[350,648],[661,648],[795,648]]:[[395,63],[459,321],[547,678],[612,937]];
+     return points.slice(1).map((b,i)=>`<path d="M${points[i].join(' ')} L${b.join(' ')}" stroke="${['#1b64c0','#d63763','#04856c'][i]}" stroke-width="4" vector-effect="non-scaling-stroke"/>`).join('');
+   }
    const strokes=[];
    const vertices=q.vertices||{};
    for(const match of explanation.matchAll(/(?:변|선분|대각선|직선) *([ㄱ-ㅎ])([ㄱ-ㅎ])/g)){
@@ -29,11 +33,14 @@ function marksFor(q,step,explanation=''){
      if(!start||!end)continue;
      strokes.push(`<path d="M${start.join(' ')} L${end.join(' ')}" stroke="#1966bd" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none" opacity=".83"/>`);
    }
-   return strokes.join('')+labels.slice(0,8).map(([label,x,y],i)=>{
-     const color=['#d71b55','#1957c6','#047c62'][i%3];
-     const rx=Math.min(120,Math.max(35,label.length*18))/Math.max(.65,q.ratio||1);
-     return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="43" stroke="${color}" fill="${color}" fill-opacity=".09" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
-   }).join('');
+   const regions=[];
+   for(const m of explanation.matchAll(/(?:삼각형|사각형|사다리꼴) *([ㄱ-ㅎ]{3,4})/g)){
+     const points=[...m[1]].map(name=>vertices[name]);
+     if(points.some(p=>!p)||new Set(points.map(String)).size!==points.length)continue;
+     regions.push(points.map(p=>p.join(',')).join(' '));
+   }
+   const fills=[...new Set(regions)].slice(-2).map((points,i)=>`<polygon points="${points}" fill="${i?'#fbab2b':'#2a87e6'}" fill-opacity=".19"/>`);
+   return fills.join('')+strokes.join('');
  }
 const u=Number(q.unit)||Number(String(q.id||'').match(/u(\d+)/u)?.[1])||1,text=`${q.title||''} ${q.solution||''}`,bookId=window.BOOK_ID||'geometry';const visual=/그림|오른쪽|표와 같이|달력|저울|시계|원판|트랙|말판|과녁|격자|막대|도형|주사위|쌓기나무|그림자/u.test(text),hasFigure=Array.isArray(q.figure)&&q.figure.length===4;if((bookId==='problem'||u>=9)&&(!visual||!hasFigure))return '';const {x,y,w,h}=bbox(q);let mode=u===1?'angle':u===2?'triangle':u===3?'quadrilateral':u===4?'circle':u===5?'similar':u===6?'partition':u===7?'solid':u===8?'cubes':u===9?'count':u===10?'probability':u===11?'sequence':'sets';
  if(bookId==='problem'){if(/요일|달력|날짜/u.test(text))mode='calendar';else if(/나이|살/u.test(text))mode='age';else if(/저울|무게/u.test(text))mode='balance';else if(/속력|트랙|달리/u.test(text))mode='track';else if(/시계|시침|분침/u.test(text))mode='clock';else if(/규칙|수열|원판/u.test(text))mode='sequence';else if(/게임|바둑돌|번갈아/u.test(text))mode='game';else if(/경기|순서|참말|거짓말/u.test(text))mode='logic';}if(/닮음|그림자|물기둥|대응하는 변/u.test(text))mode='similar';else if(/중심각|원의 중심|원주각|원의 둘레/u.test(text))mode='circle';else if(/쌓기나무|쌓은 모양|층별|주사위/u.test(text))mode='cubes';else if(/겉넓이|부피|물의 높이|기둥/u.test(text))mode='solid';else if(/평행선|엇각|동위각|각의 크기/u.test(text))mode='angle';
@@ -58,7 +65,25 @@ function hintsFor(q,unit,page,number){const text=`${q.title||''} ${q.solution||'
  else h.push(f.fallback[0]);
  const remaining=f.fallback.filter(x=>!h.includes(x));h.push(...remaining.slice(0,2));
  return h.slice(0,3).map((t,i)=>`${page}쪽 ${number}번 · ${t}`)}
-function makeSteps(q){let parts=lines(q),early=parts.early,tail=parts.final;if(!early.length&&!tail.length){const f=CHAPTERS[q.unit]||CHAPTERS[1],fallback=(window.BOOK_ID||'geometry')==='problem'?problemHints(String(q.title||''),q.page,q.number,f,q.unit):f.fallback;early=[`${q.page}쪽 ${q.number}번 · ${q.title||'문제'}`,...fallback.slice(0,2)];tail=[(window.BOOK_ID||'geometry')==='problem'?fallback[2]:f.fallback[2]]}const pack=(rows,max)=>{let out=[];for(const line of rows){let prev=out[out.length-1];if(prev&&prev.length+line.length<115)out[out.length-1]=`${prev} ${line}`;else out.push(line)}if(out.length>max)out=[...out.slice(0,max-1),out.slice(max-1).join(' ')];return out};let text=pack(early,4);const conclusion=pack(tail,1).join(' ');if(conclusion)text.push(conclusion);if(!text.length)text=[`${q.page}쪽 ${q.number}번 · ${q.title||'주어진 도형의 조건을 정리해요.'}`];return text.map((value,i)=>({text:value,marks:marksFor(q,i,q.typeset?text.slice(0,i+1).join(' '):value),...(i===text.length-1&&q.solutionImage?{solutionImage:q.solutionImage}:{})}))}
+function makeSteps(q){
+ if(q.typeset&&q.id==='u2-p20-1'){
+   const [right,left]=['변 ㄱㅁ 삼각형 ㄱㄹㅁ 삼각형 ㄹㅁㄷ','변 ㄱㅁ 삼각형 ㄱㄴㅁ 삼각형 ㄱㅁㄷ'];
+   return [
+    ['변 ㄱㅁ을 그어요. 파란 삼각형과 주황 삼각형은 점 ㅁ에서 직선 ㄱㄷ까지의 높이가 같아요. 그래서 넓이의 비는 밑변의 길이의 비와 같아요.',right],
+    ['주황 삼각형의 밑변 ㄹㄷ은 파란 삼각형의 밑변 ㄱㄹ의 2배예요. 파란 부분은 전체의 4/11 × 1/2 ＝ 2/11이에요.',right],
+    ['두 부분을 합친 오른쪽 삼각형은 전체의 2/11 ＋ 4/11 ＝ 6/11이에요. 왼쪽에는 1 － 6/11 ＝ 5/11이 남아요.',left],
+    ['이번에는 두 삼각형의 꼭짓점이 ㄱ이고 밑변이 직선 ㄴㄷ 위에 있어요. 높이가 같으니 ㄴㅁ과 ㅁㄷ의 길이의 비도 5：6이에요.',left],
+    ['전체 22 cm를 11등분한 것 중 5개가 ㄴㅁ이에요. 22 ÷ 11 × 5 ＝ 10(cm)예요.',left+' 변 ㄴㅁ']
+   ].map(([text,parts],i)=>({text,marks:marksFor(q,i,parts)}));
+ }
+
+ if(q.typeset&&q.id==='u1-p6-1')return [
+  '그림에서 가로로 그은 직선은 다른 두 직선과 서로 다른 곳에서 만나요. 그래서 원 안의 가로선이 세 부분으로 나뉘어요.',
+  '색이 다른 세 부분은 각각 한 조각을 둘로 나눠요. 그래서 세 번째 직선을 그으면 조각이 3개 더 생겨요.',
+  '새 직선이 앞의 모든 직선과 원 안에서 서로 다른 점에서 만나면 조각이 가장 많이 늘어요. 네 번째부터는 4개, 5개, 6개씩 더 생겨요.',
+  '처음 원 한 조각에 늘어난 조각을 더하면 1＋1＋2＋3＋4＋5＋6＝22(개)예요.'
+ ].map((text,i)=>({text,marks:marksFor(q,i,text)}));
+let parts=lines(q),early=parts.early,tail=parts.final;if(!early.length&&!tail.length){const f=CHAPTERS[q.unit]||CHAPTERS[1],fallback=(window.BOOK_ID||'geometry')==='problem'?problemHints(String(q.title||''),q.page,q.number,f,q.unit):f.fallback;early=[`${q.page}쪽 ${q.number}번 · ${q.title||'문제'}`,...fallback.slice(0,2)];tail=[(window.BOOK_ID||'geometry')==='problem'?fallback[2]:f.fallback[2]]}const pack=(rows,max)=>{let out=[];for(const line of rows){let prev=out[out.length-1];if(prev&&prev.length+line.length<115)out[out.length-1]=`${prev} ${line}`;else out.push(line)}if(out.length>max)out=[...out.slice(0,max-1),out.slice(max-1).join(' ')];return out};let text=pack(early,4);const conclusion=pack(tail,1).join(' ');if(conclusion)text.push(conclusion);if(!text.length)text=[`${q.page}쪽 ${q.number}번 · ${q.title||'주어진 도형의 조건을 정리해요.'}`];return text.map((value,i)=>({text:value,marks:marksFor(q,i,q.typeset?text.slice(0,i+1).join(' '):value),...(i===text.length-1&&q.solutionImage?{solutionImage:q.solutionImage}:{})}))}
 function geoBoard(original){if(!original)return{hint:'',hints:[],steps:[]};refreshRecords();const m=String(original.id||'').match(/u(\d+)-p(\d+)-(\d+)/u),unit=Number(original.unit||m?.[1])||1,page=Number(original.page||m?.[2])||0,number=Number(original.number||m?.[3])||1,record=book.get(`${page}-${number}`)||records.find(q=>q.id===original.id)||original,hints=hintsFor(record,unit,page,number);return{hint:hints[0],hints,steps:makeSteps({...record,unit,page,number})}}
 window.geoBoard=geoBoard;
 })();

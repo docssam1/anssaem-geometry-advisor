@@ -60,7 +60,7 @@ function updateActions(){
  $('bookmark').setAttribute('aria-pressed',String(saved));
  practiceNext.textContent=active.isPractice?'유사문제 모아 풀기':'유사문제 풀기';
  promptCopy.hidden=!(active.isPractice||active.typeset);
- promptCopy.textContent=active.prompt||'';
+ if(active.typeset)window.emphasizeGeometry(promptCopy,active);else promptCopy.textContent=active.prompt||'';
 }
 function nextPractice(current){
  const original=source.find(x=>x.id===(current.originalId||current.id));
