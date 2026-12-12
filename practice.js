@@ -47,6 +47,8 @@
       g=`${path('M52 175L104 76L170 175Z','#4286bd')}${path('M228 175L280 76L346 175Z','#dc6b71')}${path('M90 147L132 147M266 147L308 147','#bb8c42',3)}${text(83,199,q.labelA)}${text(258,199,q.labelB)}${text(176,55,'서로 포개지는 합동 도형')}`;
     }else if(type==='cyclic'){
       g=`${circle(200,128,75,'#fbf7ee')}${path('M200 53L270 105L244 190L144 190L126 105Z','#4b82b5')}${path('M200 128L200 53M200 128L270 105','#d45b55')}${circle(200,128,4,'#d45b55','#d45b55',1)}${text(215,81,q.labelA)}${text(119,131,q.labelB)}${text(145,221,'같은 호를 보는 각')}`;
+    }else if(type==='triangle-length'&&q.page===18){
+      g=`${path('M88 182L126 61H293L332 182Z','#4e85b5')}${path('M126 61V182','#db6d70',2,'5 4')}${text(151,54,q.labelA)}${text(180,209,q.labelB)}${text(204,133,q.labelC||'x')}`;
     }else if(type==='triangle-length'||type==='triangle-area'||type==='triangle-area-ratio'||type==='make-triangle'||type==='partition-area'||type==='triangle-length-ratio'){
       g=`${path('M82 184L200 53L323 184Z','#5384b6')}${path('M200 53V184','#df8a52',2,'6 4')}${text(107,174,q.labelA)}${text(275,174,q.labelB)}${text(174,213,q.labelC||'?')}`;
     }else if(type==='trapezoid-area'||type==='trapezoid-area'||type==='moving-points'){
@@ -95,7 +97,7 @@
     // Every model is an elementary, exact integer construction; k changes both
     // the diagram labels and the arithmetic, while original ordinal adds variety.
     const A=3+n+(m%3), B=2+n+(m%2), C=4+n+(m%4), D=2+n;
-    const q={title:TITLES[type]||'기하 문제', level:['기초','응용','도전'][Math.floor(k/3)]};
+    const q={title:TITLES[type]||'기하 문제', level:['기초','응용','도전'][Math.floor(k/3)],page};
     let prompt,answer,hint,steps,marks=[];
     const finish=(p,a,h,st,labA,labB,labC)=>{prompt=p;answer=String(a);hint=h;steps=st;q.labelA=labA||String(A);q.labelB=labB||String(B);q.labelC=labC||'?';};
     const step=(text,color,fragment)=>({text,marks:fragment||`<circle cx="202" cy="126" r="17" fill="none" stroke="${color}" stroke-width="3"/><text x="211" y="115" fill="${color}" font-family="Gaegu,cursive" font-size="16">${color==='#d45b55'?'조건':'관계'}</text>`});
@@ -108,7 +110,7 @@
       case 'regular-polygon': {const sideOptions=[3,4,5,6,8,9,10,12,15,18,20,24,30,36,40,45,60,72,90,120],sides=sideOptions[mod(k+m,sideOptions.length)],ex=360/sides,inn=180-ex;finish(`정다각형의 변의 수가 ${sides}개일 때 한 내각의 크기를 구하시오.`,`${inn}°`,'한 외각은 360°를 변의 수로 나눈 값이고, 내각과 외각의 합은 180°입니다.',[step(`한 외각=${360}°÷${sides}=${ex}°`,'#d45b55'),step(`한 내각=180°−${ex}°=${inn}°`,'#2878c8')],`${sides}변`,`외각 ${ex}°`,`?`);break;}
       case 'congruent': {finish(`합동인 두 직각삼각형에서 한 삼각형의 두 직각변은 ${A} cm와 ${B} cm이다. 다른 삼각형에서 이에 대응하는 변의 길이는 각각 얼마인가?`,`${A} cm, ${B} cm`,'합동인 도형의 대응변 길이는 같습니다.',[step('합동인 도형에서 대응하는 변을 짝짓습니다.','#d45b55'),step(`대응변은 각각 ${A} cm, ${B} cm입니다.`,'#2878c8')],`${A} cm`,`${B} cm`,'대응변');break;}
       case 'cyclic': {const center=40+20*(k+m),x=center/2;finish(`원에서 같은 호를 보는 중심각이 ${center}°이다. 그 호를 보는 원주각의 크기를 구하시오.`,`${x}°`,'같은 호를 보는 원주각은 중심각의 절반입니다.',[step(`중심각과 원주각이 같은 호를 봅니다.`,'#d45b55'),step(`${center}°÷2=${x}°`,'#2878c8')],`${center}°`,'중심각',`${x}°`);break;}
-      case 'triangle-length': {const legs=A;const peri=legs*2+B;finish(`이등변삼각형의 같은 두 변의 길이가 각각 ${legs} cm이고 밑변은 ${B} cm이다. 둘레를 구하시오.`,`${peri} cm`,'둘레는 세 변의 길이를 모두 더합니다.',[step(`${legs}+${legs}+${B}=${peri} cm`,'#2878c8')],`${legs}`,`${B}`,'둘레');break;}
+      case 'triangle-length': {if(page===18){const qv=2+k,a=2*qv,b=4*qv,h=3*qv,total=9*qv*qv;let xValue,relation,known;if(ord===1){xValue=2*qv;relation=`중앙 삼각형의 넓이가 양쪽 삼각형 넓이의 합보다 ${qv*qv} cm² 크다`;known='넓이 차';}else if(ord===2){xValue=qv;relation=`양쪽 직각삼각형 넓이의 합이 가운데 삼각형보다 ${qv*qv} cm² 크다`;known='넓이 차';}else{xValue=qv;const center=4*qv*qv;relation=`가운데 삼각형의 넓이는 ${center} cm²이다`;known=`${center} cm²`;}const sideSum=6*qv*qv-qv*xValue;finish(`평행한 변의 길이가 ${a} cm, ${b} cm이고 높이가 ${h} cm인 사다리꼴을 점으로 나누었다. ${relation}. 구하는 선분 길이는 긴 밑변에서 점까지의 높이이다.`,`${xValue} cm`,'사다리꼴 넓이에서 가운데 삼각형 넓이를 빼면 양쪽 직각삼각형 넓이의 합입니다. 두 직각삼각형의 넓이를 밑변×높이÷2로 나타냅니다.',[step(`양쪽 넓이 합 = ${a}×x÷2 + ${b}×(${h}−x)÷2`,'#d45b55'),step(`정리하면 ${6*qv*qv}−${qv}x=${sideSum}이므로 x=${xValue} cm입니다.`,'#2878c8')],`${a}`,`${b}`,`${h}`);}else{const legs=A;const peri=legs*2+B;finish(`이등변삼각형의 같은 두 변의 길이가 각각 ${legs} cm이고 밑변은 ${B} cm이다. 둘레를 구하시오.`,`${peri} cm`,'둘레는 세 변의 길이를 모두 더합니다.',[step(`${legs}+${legs}+${B}=${peri} cm`,'#2878c8')],`${legs}`,`${B}`,'둘레');}break;}
       case 'trapezoid-area': {const a=A,b=A+2,h=B,area=(a+b)*h/2;finish(`평행한 두 변의 길이가 ${a} cm, ${b} cm이고 높이가 ${h} cm인 사다리꼴의 넓이를 구하시오.`,`${fmt(area)} cm²`,'사다리꼴 넓이=(윗변+아랫변)×높이÷2입니다.',[step(`(${a}+${b})×${h}÷2=${area} cm²`,'#2878c8')],`${a}`,`${b}`,'높이');break;}
       case 'triangle-length-ratio': {const ratio=A, short=B, long=short*ratio;finish(`두 삼각형의 높이가 같고 밑변의 비가 1:${ratio}이다. 작은 삼각형의 밑변이 ${short} cm일 때 큰 삼각형의 밑변을 구하시오.`,`${long} cm`,'높이가 같으면 넓이의 비는 밑변의 비와 같습니다.',[step(`큰 밑변=${short}×${ratio}=${long} cm`,'#2878c8')],`1:${ratio}`,`${short} cm`,`?`);break;}
       case 'partition-area': {const b=2*A,h=B,ar=b*h/2;finish(`밑변이 ${b} cm이고 높이가 ${h} cm인 삼각형의 넓이를 구하시오.`,`${fmt(ar)} cm²`,'삼각형 넓이=밑변×높이÷2입니다.',[step(`${b}×${h}÷2=${ar} cm²`,'#2878c8')],`${b}`,`${h}`,'넓이');break;}

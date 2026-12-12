@@ -1,0 +1,53 @@
+(()=>{
+'use strict';
+const keyName='anssaem.books.reader.v1';
+const incoming=new URLSearchParams(location.hash.slice(1)).get('access');
+let secret=sessionStorage.getItem(keyName)||'';
+if(incoming){secret=incoming;history.replaceState(null,'',location.pathname+location.search)}
+const viewer=document.createElement('dialog');
+viewer.className='book-reader';
+viewer.innerHTML='<nav><button type="button" id="leave-reader">‹ 단원 목록</button><strong></strong><select aria-label="단원 바꾸기"></select></nav><div class="reader-body"></div>';
+document.body.append(viewer);
+const style=document.createElement('style');
+style.textContent='.book-reader{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border:none;background:#fff;padding:0;margin:0;color:#222;font:16px system-ui,sans-serif}.book-reader[open]{display:grid;grid-template-rows:auto 1fr}.book-reader nav{padding:6px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #ddd}.book-reader nav strong{margin-right:auto}.book-reader button,.book-reader select,.book-reader input{font:inherit;color:inherit;padding:9px 12px;border:1px solid #ddd;border-radius:8px;background:#fff;max-width:50vw}.book-reader button{cursor:pointer}.reader-body{min-height:0;display:grid;place-items:center}.reader-body iframe{border:0;width:100%;height:100%}.reader-body form{width:min(400px,88vw);display:grid;gap:16px}.reader-body form input{max-width:none}.reader-body form button{background:#123e80;color:white}.reader-body p{line-height:1.6;margin:0}@media(max-width:600px){.book-reader nav strong{display:none}.book-reader nav{justify-content:space-between;font-size:14px}}';
+document.head.append(style);
+const body=viewer.querySelector('.reader-body'),select=viewer.querySelector('select');
+const names={algebra:'생물의 수|사물의 개수와 양|다양한 계산|일의 양|금액 계산|농도|배수와 약수|수 찾기',geometry:'점, 선, 각|삼각형|사각형|원|닮음|평면도형 응용|겉넓이와 부피|쌓기나무|경우의 수|확률|수열|포함, 배제, 서랍',problem:'요일, 날짜, 나이|무게와 들이|비와 비율|속력|시간|규칙 찾기|대책|논리 추리'};
+let sequence=0;
+window.closeReader=()=>{sequence++;viewer.close();body.replaceChildren()};
+viewer.querySelector('button').onclick=window.closeReader;
+viewer.oncancel=e=>{e.preventDefault();window.closeReader()};
+window.openReader=async (book,unit)=>{
+ if(!Object.hasOwn(names,book)||!Number.isInteger(+unit))return;
+ const run=++sequence;unit=Number(unit);
+ const chapters=names[book].split('|');if(!chapters[unit-1])return;
+ viewer.querySelector('strong').textContent={algebra:'대수',geometry:'기하＋조합',problem:'문제 해결력'}[book];
+ select.replaceChildren(...chapters.map((t,i)=>new Option((i+1)+'단원 · '+t,i+1,false,i+1===unit)));
+ select.onchange=()=>openReader(book,+select.value);
+ if(!viewer.open)viewer.showModal();
+ function unlock(message){
+ body.innerHTML='<form><h2>교재 열기</h2><p></p><label for="book-code">교재 열람 코드</label><input type="password" required autocomplete="off" id="book-code"><button>교재 열기</button></form>';
+ body.querySelector('p').textContent=message;
+ body.querySelector('form').onsubmit=e=>{e.preventDefault();secret=body.querySelector('input').value.trim();openReader(book,unit)};
+ }
+ if(!secret)return unlock('교재 열람 코드를 입력하면 이 탭에서 세 권을 모두 열 수 있어요.');
+ body.textContent='교재를 펼치고 있어요…';
+ try{
+ const res=await fetch('volumes/'+book+(book==='algebra'?'':unit)+'.bin');
+ if(!res.ok)throw Error('자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
+ const raw=new Uint8Array(await res.arrayBuffer());
+ let plain;
+ try{
+ const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12));
+ }catch{if(run===sequence){secret='';sessionStorage.removeItem(keyName);unlock('열람 코드를 다시 확인해 주세요.')}return}
+ const html=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ if(run!==sequence)return;
+ sessionStorage.setItem(keyName,secret);
+ const frame=document.createElement('iframe');frame.title=chapters[unit-1];
+ frame.srcdoc=html.replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script>');
+ body.replaceChildren(frame);
+ document.querySelectorAll('.unit-button').forEach((button,i)=>button.setAttribute('aria-current',String(i+1===unit)));
+ }catch(err){if(run===sequence)body.textContent=err.message}
+};
+})();
