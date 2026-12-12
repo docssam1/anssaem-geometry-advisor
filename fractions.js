@@ -5,15 +5,20 @@
        node.parentElement.closest('script,style,svg,math,textarea,select,button,.sr-only,#progress,#board-progress'))return;
     const text=node.data,fragment=document.createDocumentFragment();
     let pos=0;
-    for(const m of text.matchAll(/(?<![\d./])(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)(?![\d/])/g)){
+    for(const m of text.matchAll(/(?<![\d./])(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?|\(\d+＋\d+\))(?![\d/])/g)){
       fragment.append(text.slice(pos,m.index));
       const math=document.createElementNS(ns,'math'),frac=document.createElementNS(ns,'mfrac');
       math.setAttribute('display','inline');
       math.setAttribute('displaystyle','true');
       math.style.cssText='font-size:1em;margin-inline:.1em;color:inherit';
       for(const value of m.slice(1)){
-        const n=document.createElementNS(ns,'mn');
-        n.textContent=value;
+        const n=document.createElementNS(ns,value.startsWith('(')?'mrow':'mn');
+        if(value.startsWith('(')){
+          for(const token of value.slice(1,-1).split(/(＋)/)){
+            const part=document.createElementNS(ns,token==='＋'?'mo':'mn');
+            part.textContent=token;n.append(part);
+          }
+        }else n.textContent=value;
         frac.append(n);
       }
       math.append(frac);

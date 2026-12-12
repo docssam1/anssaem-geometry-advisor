@@ -13,3 +13,15 @@
 .page-actions .save-review[aria-pressed=true]{background:#fff0f5;color:#ad2254}
 .practice-question{font-size:18px;font-weight:600;line-height:1.55;word-break:keep-all;margin:0 0 12px;white-space:pre-line}
 @media(max-width:850px){.page-top{flex-wrap:wrap}.page-actions{justify-content:flex-start}.page-actions button{padding:7px 10px;font-size:13px}}
+.question-card.diagram-only{min-height:0;width:min(100%,calc(38vh * var(--ratio)));margin:auto;aspect-ratio:var(--ratio);overflow:visible}
+.question-card.diagram-only>img{width:100%;height:100%;max-height:none;display:block}
+.question-card.diagram-only #teacher-layer svg{overflow:visible}
+.practice-question,.note-prompt{white-space:pre-line;line-height:1.75}
+.page-top{flex-wrap:wrap}
+.topbar,.page-actions{height:auto;flex-wrap:wrap}
+.topbar>div{flex-wrap:wrap}
+.page-actions button{padding:7px 10px;font-size:13px}
+.board-steps:has(>.board-step:only-child),.board-steps:has(>.empty-state){grid-template-columns:1fr}
+.board-step p{overflow-wrap:anywhere}
+.answer-row input{min-width:0}
+.answer-row button{white-space:nowrap}

@@ -36,7 +36,7 @@ window.openReader=async (book,unit)=>{
  const keyFile=await fetch('reader-key.bin',{cache:'no-store'});
  if(!keyFile.ok)throw Error('열람 정보를 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
  const wrapped=new Uint8Array(await keyFile.arrayBuffer());
- const res=await fetch('volumes/'+book+(book==='algebra'?'':unit)+'.bin');
+ const res=await fetch('volumes/'+book+(book==='algebra'?'':unit)+'.bin?v=4');
  if(!res.ok)throw Error('자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
  const raw=new Uint8Array(await res.arrayBuffer());
  let plain;
@@ -50,7 +50,7 @@ window.openReader=async (book,unit)=>{
  if(run!==sequence)return;
  sessionStorage.setItem(keyName,secret);
  const frame=document.createElement('iframe');frame.title=chapters[unit-1];
- frame.srcdoc=html.replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script><script src="fractions.js"></script>');
+ frame.srcdoc=html.replace('src="app.js"','src="app.js?v=4"').replace('href="styles.css"','href="styles.css?v=4"').replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script><script src="fractions.js?v=4"></script><link rel="stylesheet" href="practice-sheet.css"><script src="book-print.js"></script><script src="practice-sheet.js"></script>');
  body.replaceChildren(frame);
  document.querySelectorAll('.unit-button').forEach((button,i)=>button.setAttribute('aria-current',String(i+1===unit)));
  }catch(err){if(run===sequence)body.textContent=err.message}

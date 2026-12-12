@@ -1,0 +1,37 @@
+dialog.practice-sheet{position:fixed;inset:0;margin:0 auto;border:none;padding:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;background:#f4f7fc;color:#192940;font:16px/1.55 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:auto;overscroll-behavior:contain}
+.practice-sheet header,.practice-sheet .ps-top,.practice-sheet .ps-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.practice-sheet header{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid #dae1eb;padding:10px 3%}
+.practice-sheet h2{font-size:21px;margin:0}
+.practice-sheet .ps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));max-width:1360px;padding:16px 3%;gap:16px;margin:auto}
+.practice-sheet .ps-card{background:white;border:1px solid #dce3ed;border-radius:14px;padding:18px;display:flex;flex-direction:column;min-width:0}
+.practice-sheet .ps-card[aria-current]{border-color:#2359a4}
+.practice-sheet .ps-top{color:#2359a4}
+.practice-sheet .ps-prompt{margin:16px 0;white-space:pre-line;overflow-wrap:anywhere;font-size:17px;line-height:1.75}
+.practice-sheet .ps-prompt p{margin:0}
+.practice-sheet .ps-prompt svg,.practice-sheet .ps-prompt img{display:block;max-width:100%;width:auto;max-height:190px;margin:12px auto 0}
+.practice-sheet form{margin-top:auto;display:grid;gap:8px}
+.practice-sheet label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.practice-sheet input{width:48%;min-width:0;border:1px solid #becada;border-radius:8px;padding:7px;font:inherit;font-size:16px}
+.practice-sheet button{font-weight:600;line-height:1.3;font-family:inherit;font-size:14px;cursor:pointer;padding:8px 12px;border:1px solid #cbd7e6;background:white;border-radius:9px;color:#174685;min-height:38px}
+.practice-sheet button:hover,.practice-sheet button[aria-pressed=true]{background:#e7effe}
+.practice-sheet .ps-actions button{flex:1}
+.practice-sheet .ps-check,.practice-sheet .ps-check:hover{background:#205399;color:white}
+.practice-sheet .ps-result{min-height:1.5em;font-size:14px;color:#a14a17}
+.practice-sheet .ps-result[data-ok=true]{color:#11724a}
+.practice-sheet header{flex-wrap:wrap;gap:6px}
+.practice-sheet header h2{margin-right:auto}
+.practice-sheet .ps-top{flex-wrap:wrap;gap:4px}
+.practice-sheet .ps-top strong{margin-right:auto}
+.practice-sheet .ps-top button{padding:6px 8px;font-size:13px}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ body:has(.book-output)>*:not(#print-root),dialog.practice-sheet,dialog.practice-sheet::backdrop{display:none!important}
+ html body #print-root.book-output{display:block!important;width:auto;height:auto;overflow:visible;background:white;color:#111;font:12pt/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+ .book-output article{padding:4mm 0;min-height:122mm;break-inside:avoid;border-bottom:1px solid #999}
+ .book-output h2{font-size:14pt;margin:0 0 3mm}
+ .book-output p{margin:3mm 0;white-space:pre-line}
+ .book-output .printed-prompt{white-space:pre-line}
+ .book-output img,.book-output svg{max-width:100%;max-height:62mm;display:block;margin:auto;object-fit:contain}
+ .printed-picture{width:fit-content;position:relative;max-width:100%;margin:auto}
+ .printed-picture .printed-ink{position:absolute;inset:0;width:100%;height:100%}
+}
