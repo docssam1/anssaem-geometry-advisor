@@ -50,7 +50,7 @@ window.openReader=async (book,unit)=>{
  if(run!==sequence)return;
  sessionStorage.setItem(keyName,secret);
  const frame=document.createElement('iframe');frame.title=chapters[unit-1];
- frame.srcdoc=html.replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script>');
+ frame.srcdoc=html.replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script><script src="fractions.js"></script>');
  body.replaceChildren(frame);
  document.querySelectorAll('.unit-button').forEach((button,i)=>button.setAttribute('aria-current',String(i+1===unit)));
  }catch(err){if(run===sequence)body.textContent=err.message}
