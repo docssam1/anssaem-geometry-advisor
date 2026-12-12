@@ -50,7 +50,7 @@ window.openReader=async (book,unit)=>{
  if(run!==sequence)return;
  sessionStorage.setItem(keyName,secret);
  const frame=document.createElement('iframe');frame.title=chapters[unit-1];
- frame.srcdoc=html.replace(/src="(app|board)\.js(?:\?v=4)?"/g,'src="$1.js?v=5"').replace('href="styles.css"','href="styles.css?v=5"').replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script><script src="fractions.js?v=4"></script><link rel="stylesheet" href="practice-sheet.css"><script src="emphasis.js"></script><script src="book-print.js"></script><script src="practice-sheet.js"></script>');
+ frame.srcdoc=html.replace(/src="(app|board)\.js(?:\?v=4|\?v=5|\?v=6)?"/g,'src="$1.js?v=6"').replace('href="styles.css"','href="styles.css?v=6"').replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script><script src="fractions.js?v=4"></script><link rel="stylesheet" href="practice-sheet.css"><script src="emphasis.js"></script><script src="book-print.js"></script><script src="practice-sheet.js"></script>');
  body.replaceChildren(frame);
  document.querySelectorAll('.unit-button').forEach((button,i)=>button.setAttribute('aria-current',String(i+1===unit)));
  }catch(err){if(run===sequence)body.textContent=err.message}

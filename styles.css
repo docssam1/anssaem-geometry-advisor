@@ -32,3 +32,5 @@
 .step-visual{margin:8px 0 2px;padding:6px 8px;background:#fff;border:1px solid #e4eaf2;border-radius:9px;overflow:hidden}
 .combo-visual{display:block;width:100%;height:auto;max-height:140px;background:repeating-linear-gradient(transparent 0 23px,#f1f5fa 24px)}
 .combo-visual text{font-family:Gaegu,"Apple SD Gothic Neo",sans-serif}
+.answer-box{display:none!important}
+.solution-open{display:inline-flex!important;visibility:visible!important}

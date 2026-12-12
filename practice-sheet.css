@@ -35,3 +35,10 @@ dialog.practice-sheet{position:fixed;inset:0;margin:0 auto;border:none;padding:0
  .printed-picture{width:fit-content;position:relative;max-width:100%;margin:auto}
  .printed-picture .printed-ink{position:absolute;inset:0;width:100%;height:100%}
 }
+.ps-solution{flex:1;min-width:116px}
+.ps-solution summary{list-style:none;text-align:center;font-weight:650;font-family:inherit;font-size:14px;cursor:pointer;padding:8px 12px;border:1px solid #cbd7e6;border-radius:9px;color:#174685;min-height:38px}
+.ps-solution summary::-webkit-details-marker{display:none}
+.ps-solution[open] summary{background:#e7effe}
+.ps-solution-content{padding:8px 2px 0}
+.ps-solution-step{font:17px/1.5 Gaegu,"Apple SD Gothic Neo",sans-serif;white-space:pre-line}
+.ps-answer{display:block;padding:8px;background:#e8f5ef;color:#176747}

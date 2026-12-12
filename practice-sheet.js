@@ -1,12 +1,11 @@
 (()=>{
- const drafts=new Map();
  function make(tag,cls,text){
    const node=document.createElement(tag);
    if(cls)node.className=cls;
    if(text!=null)node.textContent=text;
    return node;
  }
- window.showPracticeSheet=function({items,current,saved,toggle,open,check,refresh}){
+ window.showPracticeSheet=function({items,current,saved,toggle,open,refresh}){
    const sheet=make('dialog','practice-sheet');
    sheet.setAttribute('aria-label','유사문제 모아 풀기');
    const head=make('header'),grid=make('div','ps-grid'),close=make('button','ps-close','돌아가기');
@@ -35,35 +34,28 @@
      else prompt.textContent=q.prompt;
      for(const src of q.sourceImages||[]){const im=new Image();im.src=src;im.alt='문제 그림';prompt.append(im)}
      if(q.svg)prompt.insertAdjacentHTML('beforeend',q.svg);
-     const form=make('form'),feedback=make('div','ps-result'),buttons=make('div','ps-actions');
-     feedback.setAttribute('role','status');
-     const fields=(q.labels||['답']).map((caption,j)=>{
-       const label=make('label',null,caption),input=make('input');
-       input.autocomplete='off';input.value=drafts.get(q.id)?.[j]??q.previous?.[j]??'';
-       if(q.labels)input.inputMode='numeric';
-       label.append(input);form.append(label);return input;
+     const actions=make('div','ps-actions');
+     const details=make('details','ps-solution');
+     const summary=make('summary',null,'풀이 보기');
+     const content=make('div','ps-solution-content');
+     const steps=q.steps||[];
+     steps.forEach((step,j)=>{
+       const line=make('p','ps-solution-step');
+       line.textContent='생각 '+(j+1)+' · '+(step.text||[step.name,step.math,step.second,step.check,step.reason].filter(Boolean).join(' '));
+       content.append(line);
      });
-     const values=()=>fields.map(f=>f.value.trim());
-     form.oninput=()=>{drafts.set(q.id,values());feedback.textContent=''};
+     if(q.answer!=null)content.append(make('strong','ps-answer','답　'+(Array.isArray(q.answer)?q.answer.join(', '):q.answer)));
+     details.append(summary,content);
+     const big=make('button','ps-study','그림에 풀기');
+     big.type='button';big.onclick=()=>{sheet.close();open(q,i,[])};
      save.onclick=()=>{
-       if(!toggle(q,values())){feedback.textContent='저장 공간을 확인해 주세요.';return}
-       update();refresh();
+       if(!toggle(q,[])){card.setAttribute('data-feedback','오답노트에 저장하지 못했어요.');return}
+       update();refresh?.();
      };
-     const study=make('button','ps-study','크게 풀기'),submit=make('button','ps-check','답 확인');
-     study.type='button';
-     study.onclick=()=>{sheet.close();open(q,i,values())};
-     form.onsubmit=e=>{
-       e.preventDefault();
-       const raw=values();
-       if(raw.some(v=>!v)){feedback.textContent='답을 입력해 주세요.';return}
-       const ok=check(q,raw);
-       feedback.textContent=ok?'정답이에요.':'다시 생각해 보세요.';
-       feedback.dataset.ok=String(ok);
-     };
-     buttons.append(study,submit);form.append(buttons,feedback);
-     card.append(top,prompt,form);grid.append(card);
+     actions.append(big,details);
+     card.append(top,prompt,actions);grid.append(card);
      if(q.id===current)card.setAttribute('aria-current','true');
    });
-   document.body.append(sheet);sheet.showModal();sheet.scrollTop=0;
+   document.body.append(sheet);sheet.showModal();
  };
 })();
