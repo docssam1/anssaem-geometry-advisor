@@ -29,3 +29,6 @@
 .practice-question .geo-given{background:linear-gradient(transparent 55%,#ffe985 55%,#ffe985 94%,transparent 94%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .practice-question .geo-goal{color:#174e9b;text-decoration:underline;text-decoration-color:#407cce;text-decoration-thickness:2px;text-underline-offset:4px}
 .geo-given math{background:#fff0ab;border-radius:3px}
+.step-visual{margin:8px 0 2px;padding:6px 8px;background:#fff;border:1px solid #e4eaf2;border-radius:9px;overflow:hidden}
+.combo-visual{display:block;width:100%;height:auto;max-height:140px;background:repeating-linear-gradient(transparent 0 23px,#f1f5fa 24px)}
+.combo-visual text{font-family:Gaegu,"Apple SD Gothic Neo",sans-serif}

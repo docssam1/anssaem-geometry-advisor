@@ -65,7 +65,51 @@ function hintsFor(q,unit,page,number){const text=`${q.title||''} ${q.solution||'
  else h.push(f.fallback[0]);
  const remaining=f.fallback.filter(x=>!h.includes(x));h.push(...remaining.slice(0,2));
  return h.slice(0,3).map((t,i)=>`${page}쪽 ${number}번 · ${t}`)}
+function comboVisual(q,index,total){
+ const u=Number(q.unit),sol=String(q.solution||'');
+ const text=(x,y,s,color)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="17" font-family="Gaegu, sans-serif">'+String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</text>';
+ const svg=body=>'<svg class="combo-visual" viewBox="0 0 420 150" role="img" aria-label="풀이 단계 그림">'+body+'</svg>';
+ if(u===9){
+  const pairs=[...sol.matchAll(/\((\d+)\s*,\s*(\d+)\)/g)].map(m=>'('+m[1]+', '+m[2]+')');
+  const shown=pairs.slice(0,Math.max(3,Math.ceil(pairs.length*(index+1)/total)));
+  if(shown.length)return svg(shown.map((v,i)=>{const x=12+(i%4)*100,y=22+Math.floor(i/4)*34;return '<rect x="'+x+'" y="'+y+'" width="88" height="27" rx="12" fill="'+(i===shown.length-1?'#fff0c2':'#eff5ff')+'" stroke="#9eb5d6"/>'+text(x+44,y+19,v,'#294c7c')}).join('')+text(210,145,'빠짐없이 '+shown.length+'가지','#ae5a19'));
+ }
+ if(u===10){
+  const counts=[...sol.matchAll(/＝\s*(\d+)\s*\(가지\)/g)].map(m=>+m[1]);
+  const totalWays=counts[0]||0,fav=counts.length>=3?counts[1]+counts[2]:counts[1]||0,stage=Math.min(3,Math.floor((index+1)*4/total));
+  const frac=sol.match(/(\d+)\s*[\n ]+(\d+)\s*＝\s*(\d+)\s*[\n ]+(\d+)/);
+  const bar='<rect x="35" y="30" width="350" height="30" rx="9" fill="#e8edf5"/><rect x="35" y="30" width="'+Math.max(5,330*fav/Math.max(1,totalWays))+'" height="30" rx="9" fill="'+(stage>=2?'#f3aa6a':'#78a5df')+'"/>';
+  return svg(bar+(stage>=1?text(210,23,'전체 '+totalWays+'가지','#244a91'):'')+(stage>=2?text(210,91,'조건에 맞는 경우 '+fav+'가지','#a64c20'):'')+(stage>=3?text(210,135,frac?'확률 '+frac[1]+'/'+frac[2]+' = '+frac[3]+'/'+frac[4]:'유리한 경우 ÷ 전체 경우','#176747'):''));
+ }
+ if(u===11){
+  const sequence=[...(String(q.prompt||'')+'\n'+sol).matchAll(/(?:^|\n)\s*((?:\d+\s+){3,}\d+)\s*(?:……|…)/g)].flatMap(m=>m[1].trim().split(/\s+/)).slice(0,6);
+  const shown=sequence.slice(0,Math.min(sequence.length,Math.max(2,index+2))),gap=shown.length>1?+shown[1]-+shown[0]:0;
+  const nodes=shown.map((n,i)=>{const x=36+i*68;return '<circle cx="'+x+'" cy="52" r="22" fill="'+(i===shown.length-1?'#fff0c2':'#eef4ff')+'" stroke="#9eb5d6" stroke-width="2"/>'+text(x,58,n,'#294c7c')+(i<shown.length-1?'<path d="M'+(x+23)+' 52H'+(x+44)+'" stroke="#7393bc" stroke-width="2"/>':'')});
+  const formula=sol.match(/(\d+)\s*[＋+]\s*(\d+)\s*[×x]\s*(\d+)\s*＝\s*(\d+)/);
+  return svg(nodes.join('')+text(210,103,'차례로 '+gap+'씩 더해요','#a64c20')+(formula&&index+1>=total?text(210,140,formula[1]+' + '+formula[2]+' × '+formula[3]+' = '+formula[4],'#176747'):''));
+ }
+ if(u===12){
+  const region='<circle cx="170" cy="69" r="52" fill="#dbe9ff" fill-opacity=".72" stroke="#6486bb" stroke-width="2"/><circle cx="250" cy="69" r="52" fill="#ffe2ed" fill-opacity=".75" stroke="#bf7895" stroke-width="2"/>';
+  const labels=['㉠','㉡','㉢','㉣'],xs=[137,210,283,355],shown=Math.min(4,index+1);
+  return svg(region+labels.slice(0,shown).map((v,i)=>text(xs[i],75,v,'#294c7c')).join('')+text(210,143,'두 집합의 겹침과 바깥을 나눠 세어요','#244a91'));
+ }
+ return '';
+}
 function makeSteps(q){
+ if(Number(q.unit)===11&&q.typeset){
+  const source=String(q.prompt||'')+'\n'+String(q.solution||'');
+  const first=source.match(/((?:\d+\s+){3,}\d+)\s*(?:……|…)/);
+  const values=first?first[1].trim().split(/\s+/):[];
+  const difference=source.match(/(\d+)\s*[－-]\s*(\d+)\s*＝\s*(\d+)/);
+  const formula=source.match(/(\d+)\s*[＋+]\s*(\d+)\s*[×x]\s*(\d+)\s*＝\s*(\d+)/);
+  const last=String(q.solution||'').split(/\n/).map(x=>x.trim()).filter(Boolean).at(-1)||'';
+  const stages=[
+   difference?('이웃한 두 항의 차를 비교해요. '+difference[1]+'－'+difference[2]+'＝'+difference[3]+'이므로 같은 수만큼 늘거나 줄어요.'):('앞에 나온 수를 차례로 적어 규칙을 찾아요. '+values.slice(0,3).join(', ')),
+   values.length>3?('항을 차례대로 늘어놓으면 '+values.slice(0,5).join(', ')+' …예요. 같은 차이가 계속되는지 확인해요.'):('몇 번째 항까지인지 세어 반복되는 횟수를 확인해요.'),
+   formula?('첫째 항에서 같은 차이를 필요한 횟수만큼 더해요. '+formula[1]+'＋'+formula[2]+'×'+formula[3]+'＝'+formula[4]+'이에요. '+last):last
+  ];
+  return stages.map((text,i)=>({text,visual:comboVisual(q,i,stages.length)}));
+ }
  if(q.typeset&&q.id==='u2-p20-1'){
    const [right,left]=['변 ㄱㅁ 삼각형 ㄱㄹㅁ 삼각형 ㄹㅁㄷ','변 ㄱㅁ 삼각형 ㄱㄴㅁ 삼각형 ㄱㅁㄷ'];
    return [
@@ -83,7 +127,7 @@ function makeSteps(q){
   '새 직선이 앞의 모든 직선과 원 안에서 서로 다른 점에서 만나면 조각이 가장 많이 늘어요. 네 번째부터는 4개, 5개, 6개씩 더 생겨요.',
   '처음 원 한 조각에 늘어난 조각을 더하면 1＋1＋2＋3＋4＋5＋6＝22(개)예요.'
  ].map((text,i)=>({text,marks:marksFor(q,i,text)}));
-let parts=lines(q),early=parts.early,tail=parts.final;if(!early.length&&!tail.length){const f=CHAPTERS[q.unit]||CHAPTERS[1],fallback=(window.BOOK_ID||'geometry')==='problem'?problemHints(String(q.title||''),q.page,q.number,f,q.unit):f.fallback;early=[`${q.page}쪽 ${q.number}번 · ${q.title||'문제'}`,...fallback.slice(0,2)];tail=[(window.BOOK_ID||'geometry')==='problem'?fallback[2]:f.fallback[2]]}const pack=(rows,max)=>{let out=[];for(const line of rows){let prev=out[out.length-1];if(prev&&prev.length+line.length<115)out[out.length-1]=`${prev} ${line}`;else out.push(line)}if(out.length>max)out=[...out.slice(0,max-1),out.slice(max-1).join(' ')];return out};let text=pack(early,4);const conclusion=pack(tail,1).join(' ');if(conclusion)text.push(conclusion);if(!text.length)text=[`${q.page}쪽 ${q.number}번 · ${q.title||'주어진 도형의 조건을 정리해요.'}`];return text.map((value,i)=>({text:value,marks:marksFor(q,i,q.typeset?text.slice(0,i+1).join(' '):value),...(i===text.length-1&&q.solutionImage?{solutionImage:q.solutionImage}:{})}))}
+let parts=lines(q),early=parts.early,tail=parts.final;if(!early.length&&!tail.length){const f=CHAPTERS[q.unit]||CHAPTERS[1],fallback=(window.BOOK_ID||'geometry')==='problem'?problemHints(String(q.title||''),q.page,q.number,f,q.unit):f.fallback;early=[`${q.page}쪽 ${q.number}번 · ${q.title||'문제'}`,...fallback.slice(0,2)];tail=[(window.BOOK_ID||'geometry')==='problem'?fallback[2]:f.fallback[2]]}const pack=(rows,max)=>{let out=[];for(const line of rows){let prev=out[out.length-1];if(prev&&prev.length+line.length<115)out[out.length-1]=`${prev} ${line}`;else out.push(line)}if(out.length>max)out=[...out.slice(0,max-1),out.slice(max-1).join(' ')];return out};let text=pack(early,4);const conclusion=pack(tail,1).join(' ');if(conclusion)text.push(conclusion);if(!text.length)text=[`${q.page}쪽 ${q.number}번 · ${q.title||'주어진 도형의 조건을 정리해요.'}`];return text.map((value,i)=>({text:value,marks:marksFor(q,i,q.typeset?text.slice(0,i+1).join(' '):value),...(q.unit>=9&&q.unit<=12?{visual:comboVisual(q,i,text.length)}:{}),...(i===text.length-1&&q.solutionImage?{solutionImage:q.solutionImage}:{})}))}
 function geoBoard(original){if(!original)return{hint:'',hints:[],steps:[]};refreshRecords();const m=String(original.id||'').match(/u(\d+)-p(\d+)-(\d+)/u),unit=Number(original.unit||m?.[1])||1,page=Number(original.page||m?.[2])||0,number=Number(original.number||m?.[3])||1,record=book.get(`${page}-${number}`)||records.find(q=>q.id===original.id)||original,hints=hintsFor(record,unit,page,number);return{hint:hints[0],hints,steps:makeSteps({...record,unit,page,number})}}
 window.geoBoard=geoBoard;
 })();
