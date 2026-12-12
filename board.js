@@ -24,7 +24,7 @@ function marksFor(q,step,explanation=''){
    if(q.id==='u1-p6-1'||q.id==='u1-p6-2'){
      const first=q.id==='u1-p6-1';
      const points=first?[[211,648],[350,648],[661,648],[795,648]]:[[395,63],[459,321],[547,678],[612,937]];
-     return points.slice(1).map((b,i)=>`<path d="M${points[i].join(' ')} L${b.join(' ')}" stroke="${['#1b64c0','#d63763','#04856c'][i]}" stroke-width="4" vector-effect="non-scaling-stroke"/>`).join('');
+     return points.slice(1).map((b,i)=>`<path d="M${points[i].join(' ')} L${b.join(' ')}" stroke="${['#1b64c0','#d63763','#04856c'][i]}" stroke-width="4" vector-effect="non-scaling-stroke"/>`)[Math.min(step,2)]||'';
    }
    const strokes=[];
    const vertices=q.vertices||{};
