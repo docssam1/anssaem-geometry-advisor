@@ -21,8 +21,7 @@
     'water-height-one':'물기둥의 높이','water-height-two':'물기둥의 높이','net-perimeter':'각기둥 전개도의 둘레','cylinder-surface':'원기둥의 겉넓이','cylinder-volume':'원기둥의 부피','pyramid-volume':'각뿔의 부피','cone-volume':'원뿔의 부피','water-graph':'부피 그래프와 물의 높이',
     'painted-cubes':'색칠된 쌓기나무 면의 수','stack-views':'쌓기나무의 최대·최소 개수','stack-surface':'쌓기나무 모양의 겉넓이','stack-sequence':'규칙에 따른 쌓기나무의 개수','stack-hole':'구멍을 뚫은 쌓기나무','stack-shell':'모양을 둘러싸는 쌓기나무','dice-visible':'주사위에서 보이는 눈의 합','joined-stack':'붙인 입체도형의 겉넓이'
   };
-  const SEEDS = [0,1,2,3,4,5,6,7,8];
-  const mod = (n,m)=>((n%m)+m)%m;
+    const mod = (n,m)=>((n%m)+m)%m;
   const fmt=n=>String(Number(Number(n).toFixed(3)));
   const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function geom(type, q) {
@@ -52,6 +51,10 @@
       g=`${path('M82 184L200 53L323 184Z','#5384b6')}${path('M200 53V184','#df8a52',2,'6 4')}${text(107,174,q.labelA)}${text(275,174,q.labelB)}${text(174,213,q.labelC||'?')}`;
     }else if(type==='trapezoid-area'||type==='trapezoid-area'||type==='moving-points'){
       g=`${path('M98 181L132 72H283L322 181Z','#4788b7')}${path('M132 72V181','#d96c67',2,'5 4')}${text(169,63,q.labelA)}${text(175,211,q.labelB)}${text(204,132,q.labelC||'?')}`;
+    }else if(type==='similar-length'){
+      g=`${rect(97,47,206,145,'#fff9ed')}${path('M97 47L198 119L303 192','#d46279',3)}${path('M97 192L198 119','#4c86b8',2,'6 4')}${path('M198 119V192','#db8a4d',2,'5 4')}${text(112,74,q.labelA)}${text(221,215,q.labelB)}${text(214,147,q.labelC||'닮음')}`;
+    }else if(type==='similar-area-ratio'||type==='similar-ratio-condition'||type==='area-ratio'||type==='area-ratio-two'){
+      g=`${path('M76 185L194 55L326 185Z','#4a84b4')}${path('M117 140H286','#d76e79',3)}${path('M117 140L194 55L286 140','#638b68',2,'5 4')}${text(84,218,q.labelA)}${text(258,218,q.labelB)}${text(173,129,'넓이 비')}`;
     }else if(type==='fold'){
       g=`${rect(95,55,205,135,'#fff9ed')}${path('M95 55L197 123L197 190','#cf718f',3)}${path('M197 123L300 55','#4584bd',3,'6 4')}${circle(197,123,5,'#d65b60','#d65b60',1)}${text(116,83,q.labelA)}${text(211,159,q.labelB)}${text(210,218,'접은 선은 길이가 보존됨')}`;
     }else if(type==='overlap'||type==='overlap-squares'){
@@ -61,7 +64,7 @@
     }else if(type==='circle-perimeter'||type==='moving-circle'||type==='arc-angle'||type==='moving-point'||type==='sector'||type==='circle-area-ratio'||type==='swept-area'||type==='goat'){
       g=`${circle(198,127,71,'#fbf7ee')}${path('M198 127L269 127','#4a88bd')}${path(type==='sector'?'M198 127L235 66':'M198 127L241 71','#d45b55')}${type==='sector'?path('M269 127A71 71 0 0 0 235 66','#d45b55',2):''}${circle(198,127,4,'#38353a','#38353a',1)}${text(207,116,q.labelA)}${text(102,218,q.labelC||'원')}${text(265,148,q.labelB)}`;
     }else if(type==='count-triangles-one'||type==='count-triangles-two'||type==='count-quadrilaterals'||type==='star-quadrilaterals'){
-      g=`${rect(95,52,210,142,'#fff')}${path('M165 52V194M235 52V194M95 99H305M95 146H305','#8b8990',1.6)}${type==='count-triangles-one'||type==='count-triangles-two'?path('M95 194L305 52M95 52L305 194','#de766f',2):''}${type==='star-quadrilaterals'?`${text(185,132,'★','#d45b55',27)}`:''}${text(104,218,q.labelA||'도형 개수')}`;
+      g=(type==='count-triangles-one'||type==='count-triangles-two')?`${path('M95 190L200 48L305 190Z','#4b81b2',3)}${path('M130 190L200 48M165 190L200 48M235 190L200 48M270 190L200 48','#b0a5a2',1.5)}${path('M121 155H279M147 120H253M173 85H227','#b0a5a2',1.5)}${text(105,218,q.labelA||'위쪽을 향한 삼각형')}`:`${rect(95,52,210,142,'#fff')}${path('M165 52V194M235 52V194M95 99H305M95 146H305','#8b8990',1.6)}${type==='star-quadrilaterals'?`${text(185,132,'★','#d45b55',27)}`:''}${text(104,218,q.labelA||'도형 개수')}`;
     }else if(type==='water-height-one'||type==='water-height-two'||type==='water-graph'){
       g=`${path('M112 55V183H292V55','#4b83b4',4)}<path d="M116 133H288V179H116Z" fill="#a8d8e8" stroke="none"/>${path('M116 133H288','#4a9db8',3)}${text(143,121,q.labelA||'물 높이')}${text(176,216,q.labelB||'밑면 넓이')}`;
     }else if(type==='net-perimeter'){
@@ -87,7 +90,7 @@
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="${esc(q.title)}의 도형 그림"><rect width="400" height="240" rx="12" fill="#fffdf8"/>${g}</svg>`;
   }
-  function solve(type, k, ord) {
+  function solve(type, k, ord, page) {
     const n=k+1, m=ord||1;
     // Every model is an elementary, exact integer construction; k changes both
     // the diagram labels and the arithmetic, while original ordinal adds variety.
@@ -101,10 +104,10 @@
       case 'shadow': {const p=2+n+(m%2),qv=3+n+(m%2),stick=3*p,shadow=2*p,base=3*qv,x=2*qv;finish(`높이 ${stick} m인 막대의 그림자 길이가 ${shadow} m이다. 같은 때 높이 ${base} m인 나무의 그림자 길이는 몇 m인가?`,`${x} m`,'같은 햇빛에서는 높이와 그림자 길이의 비가 일정합니다.',[step(`높이:그림자 비를 비교합니다.`,'#d45b55'),step(`${stick}/${shadow}=${base}/x 이므로 x=${x} m입니다.`,'#2878c8')],`${stick} m`,`${shadow} m`,`${base} m`);break;}
       case 'reflection': {const w=A,h=B;let x=w,y=h;while(y){[x,y]=[y,x%y]}const gcd=x,kx=h/gcd,ky=w/gcd;const horizontal=kx%2?'오른쪽':'왼쪽',vertical=ky%2?'위':'아래',corner=`${horizontal}${vertical} 꼭짓점`;finish(`가로 ${w} m, 세로 ${h} m인 직사각형 방의 왼쪽 아래 꼭짓점에서 45° 방향으로 빛을 쏜다. 벽에 반사된 뒤 처음 다시 꼭짓점에 도착하는 곳은 어디인가?`,corner,'방을 바깥으로 이어 붙이면 빛은 45° 직선으로 갑니다. 가로·세로 경계에 동시에 도달하는 첫 지점을 찾은 뒤 홀짝으로 원래 방에 접어 봅니다.',[step(`펼친 그림에서 동시에 만나는 첫 모서리를 찾습니다.`,'#d45b55'),step(`가로 ${kx}칸, 세로 ${ky}칸 이동합니다. 각 칸 수의 홀짝에 따라 접으면 ${corner}입니다.`,'#2878c8')],`${w} m`,`${h} m`,corner);break;}
       case 'parallel-angles': {const x=40+mod(k*13+m*7,45),y=180-x;finish(`평행한 두 직선을 가로지르는 직선이 있다. 한 쪽 내각이 ${x}°일 때 같은 쪽 내각의 크기를 구하시오.`,`${y}°`,'평행선에서 같은 쪽 내각의 합은 180°입니다.',[step(`같은 쪽 내각의 합은 180°입니다.`,'#d45b55'),step(`180°−${x}°=${y}°`,'#2878c8')],`${x}°`,'평행','?');break;}
-      case 'bisectors': {const whole=60+2*mod(4*k+3*m,20),x=whole/2;finish(`삼각형에서 한 꼭짓점의 각이 ${whole}°이다. 그 각을 이등분하는 선이 만들 두 각 중 하나의 크기를 구하시오.`,`${x}°`,'각의 이등분선은 한 각을 크기가 같은 두 각으로 나눕니다.',[step(`${whole}°를 2등분합니다.`,'#d45b55'),step(`${whole}°÷2=${x}°`,'#2878c8')],`${whole}°`,'이등분','?');break;}
-      case 'regular-polygon': {const sideOptions=[3,4,5,6,8,9,10,12],sides=sideOptions[mod(k+m,sideOptions.length)],ex=360/sides,inn=180-ex;finish(`정다각형의 변의 수가 ${sides}개일 때 한 내각의 크기를 구하시오.`,`${inn}°`,'한 외각은 360°를 변의 수로 나눈 값이고, 내각과 외각의 합은 180°입니다.',[step(`한 외각=${360}°÷${sides}=${ex}°`,'#d45b55'),step(`한 내각=180°−${ex}°=${inn}°`,'#2878c8')],`${sides}변`,`외각 ${ex}°`,`?`);break;}
+      case 'bisectors': {const whole=60+2*(k+mod(3*m,5)),x=whole/2;finish(`삼각형에서 한 꼭짓점의 각이 ${whole}°이다. 그 각을 이등분하는 선이 만들 두 각 중 하나의 크기를 구하시오.`,`${x}°`,'각의 이등분선은 한 각을 크기가 같은 두 각으로 나눕니다.',[step(`${whole}°를 2등분합니다.`,'#d45b55'),step(`${whole}°÷2=${x}°`,'#2878c8')],`${whole}°`,'이등분','?');break;}
+      case 'regular-polygon': {const sideOptions=[3,4,5,6,8,9,10,12,15,18,20,24,30,36,40,45,60,72,90,120],sides=sideOptions[mod(k+m,sideOptions.length)],ex=360/sides,inn=180-ex;finish(`정다각형의 변의 수가 ${sides}개일 때 한 내각의 크기를 구하시오.`,`${inn}°`,'한 외각은 360°를 변의 수로 나눈 값이고, 내각과 외각의 합은 180°입니다.',[step(`한 외각=${360}°÷${sides}=${ex}°`,'#d45b55'),step(`한 내각=180°−${ex}°=${inn}°`,'#2878c8')],`${sides}변`,`외각 ${ex}°`,`?`);break;}
       case 'congruent': {finish(`합동인 두 직각삼각형에서 한 삼각형의 두 직각변은 ${A} cm와 ${B} cm이다. 다른 삼각형에서 이에 대응하는 변의 길이는 각각 얼마인가?`,`${A} cm, ${B} cm`,'합동인 도형의 대응변 길이는 같습니다.',[step('합동인 도형에서 대응하는 변을 짝짓습니다.','#d45b55'),step(`대응변은 각각 ${A} cm, ${B} cm입니다.`,'#2878c8')],`${A} cm`,`${B} cm`,'대응변');break;}
-      case 'cyclic': {const center=40+20*mod(k+m,5),x=center/2;finish(`원에서 같은 호를 보는 중심각이 ${center}°이다. 그 호를 보는 원주각의 크기를 구하시오.`,`${x}°`,'같은 호를 보는 원주각은 중심각의 절반입니다.',[step(`중심각과 원주각이 같은 호를 봅니다.`,'#d45b55'),step(`${center}°÷2=${x}°`,'#2878c8')],`${center}°`,'중심각',`${x}°`);break;}
+      case 'cyclic': {const center=40+20*(k+m),x=center/2;finish(`원에서 같은 호를 보는 중심각이 ${center}°이다. 그 호를 보는 원주각의 크기를 구하시오.`,`${x}°`,'같은 호를 보는 원주각은 중심각의 절반입니다.',[step(`중심각과 원주각이 같은 호를 봅니다.`,'#d45b55'),step(`${center}°÷2=${x}°`,'#2878c8')],`${center}°`,'중심각',`${x}°`);break;}
       case 'triangle-length': {const legs=A;const peri=legs*2+B;finish(`이등변삼각형의 같은 두 변의 길이가 각각 ${legs} cm이고 밑변은 ${B} cm이다. 둘레를 구하시오.`,`${peri} cm`,'둘레는 세 변의 길이를 모두 더합니다.',[step(`${legs}+${legs}+${B}=${peri} cm`,'#2878c8')],`${legs}`,`${B}`,'둘레');break;}
       case 'trapezoid-area': {const a=A,b=A+2,h=B,area=(a+b)*h/2;finish(`평행한 두 변의 길이가 ${a} cm, ${b} cm이고 높이가 ${h} cm인 사다리꼴의 넓이를 구하시오.`,`${fmt(area)} cm²`,'사다리꼴 넓이=(윗변+아랫변)×높이÷2입니다.',[step(`(${a}+${b})×${h}÷2=${area} cm²`,'#2878c8')],`${a}`,`${b}`,'높이');break;}
       case 'triangle-length-ratio': {const ratio=A, short=B, long=short*ratio;finish(`두 삼각형의 높이가 같고 밑변의 비가 1:${ratio}이다. 작은 삼각형의 밑변이 ${short} cm일 때 큰 삼각형의 밑변을 구하시오.`,`${long} cm`,'높이가 같으면 넓이의 비는 밑변의 비와 같습니다.',[step(`큰 밑변=${short}×${ratio}=${long} cm`,'#2878c8')],`1:${ratio}`,`${short} cm`,`?`);break;}
@@ -122,14 +125,14 @@
       case 'square-area': {const s=A+2,ar=s*s;finish(`한 변이 ${s} cm인 정사각형의 넓이를 구하시오.`,`${fmt(ar)} cm²`,'정사각형 넓이=한 변×한 변입니다.',[step(`${s}×${s}=${ar} cm²`,'#2878c8')],`${s}`,`${s}`,'넓이');break;}
       case 'circle-perimeter': {const r=A,pi=3.1,per=2*r*pi;finish(`반지름이 ${r} cm인 원의 둘레를 구하시오. (원주율: 3.1)`,`${fmt(per)} cm`,'원의 둘레=지름×원주율=2×반지름×원주율입니다.',[step(`2×${r}×3.1=${per} cm`,'#2878c8')],`${r} cm`,'반지름','둘레');break;}
       case 'moving-circle': {const r=A,pi=3.1,per=2*r*pi;finish(`반지름 ${r} cm인 원이 직선 위를 한 바퀴 굴렀다. 중심이 이동한 거리는 몇 cm인가? (원주율: 3.1)`,`${fmt(per)} cm`,'미끄러지지 않고 한 바퀴 굴렀을 때 중심 이동 거리는 원의 둘레입니다.',[step(`2×${r}×3.1=${per} cm`,'#2878c8')],`${r} cm`,'한 바퀴','이동거리');break;}
-      case 'arc-angle': {const partOptions=[3,4,5,6,8,9,10,12],parts=partOptions[mod(k+m,partOptions.length)],angle=360/parts;finish(`원을 ${parts}등분한 점을 원 위에 찍었다. 이웃한 두 점이 원의 중심에서 이루는 각의 크기를 구하시오.`,`${angle}°`,'원 한 바퀴의 중심각은 360°입니다.',[step(`360°÷${parts}=${angle}°`,'#2878c8')],`${parts}등분`,'중심각',`${angle}°`);break;}
+      case 'arc-angle': {const partOptions=[3,4,5,6,8,9,10,12,15,18,20,24,30,36,40,45,60,72],parts=partOptions[mod(k+m,partOptions.length)],angle=360/parts;finish(`원을 ${parts}등분한 점을 원 위에 찍었다. 이웃한 두 점이 원의 중심에서 이루는 각의 크기를 구하시오.`,`${angle}°`,'원 한 바퀴의 중심각은 360°입니다.',[step(`360°÷${parts}=${angle}°`,'#2878c8')],`${parts}등분`,'중심각',`${angle}°`);break;}
       case 'moving-point': {const r=A,t=B,d=2*r*t;finish(`반지름 ${r} cm인 원의 둘레를 점이 ${t}바퀴 움직였다. 이동 거리를 구하시오. (원주율: 3.1)`,`${fmt(d*3.1)} cm`,'한 바퀴의 이동 거리는 원의 둘레이므로 바퀴 수를 곱합니다.',[step(`2×${r}×3.1×${t}=${d*3.1} cm`,'#2878c8')],`${r} cm`,`${t}바퀴`,'거리');break;}
       case 'sector': {const r=A,deg=360/(2+B),ar=r*r*3.1*deg/360;finish(`반지름 ${r} cm, 중심각 ${deg}°인 부채꼴의 넓이를 구하시오. (원주율: 3.1)`,`${fmt(ar)} cm²`,'부채꼴 넓이=원 넓이×중심각/360°입니다.',[step(`${r}×${r}×3.1×${deg}/360=${ar} cm²`,'#2878c8')],`${r} cm`,`${deg}°`,'넓이');break;}
       case 'circle-area-ratio': {const r=A,s=2*r,ratio=s*s/(r*r);finish(`두 원의 반지름이 ${r} cm와 ${s} cm이다. 큰 원의 넓이는 작은 원의 넓이의 몇 배인가?`,`${ratio}배`,'원의 넓이는 반지름의 제곱에 비례합니다.',[step(`(${s}÷${r})²=${ratio}배`,'#2878c8')],`${r} cm`,`${s} cm`,'넓이 비');break;}
       case 'swept-area': {const r=A,p=3.1;const ar=(r*r*(4-p))*2;finish(`반지름 ${r} cm인 원이 직사각형의 바깥쪽을 굴러갈 때, 한 변을 따라 이동하며 쓸고 지나가는 띠의 넓이를 직사각형 한 변 길이 ${B} cm 구간에 대해 구하시오. (원주율: 3.1)`,`${fmt(2*r*B+3.1*r*r)} cm²`,'띠를 직사각형 부분과 끝의 반원으로 나누어 넓이를 더합니다.',[step(`직사각형 띠와 반원 부분의 넓이를 합합니다.`,'#d45b55'),step(`2×${r}×${B}+3.1×${r}²=${2*r*B+3.1*r*r} cm²`,'#2878c8')],`${r} cm`,`${B} cm`,'띠 넓이');break;}
       case 'goat': {const r=A,pi=3.1,ar=pi*r*r/4;finish(`염소가 길이 ${r} m인 줄에 묶여 있고 장애물에 막히지 않는다. 줄이 움직이는 반원 영역의 넓이를 구하시오. (원주율: 3.1)`,`${fmt(ar)} m²`,'반원의 넓이는 반지름×반지름×원주율÷2입니다.',[step(`${r}×${r}×3.1÷2=${ar} m²`,'#2878c8')],`${r} m`,'줄 길이','넓이');break;}
-      case 'similar-length': case 'similar-ratio-condition': {const s=A,l=A+2,small=A,x=l;finish(`닮은 두 도형의 대응변 비(작은 도형:큰 도형)는 ${s}:${l}이다. 작은 도형의 한 변이 ${small} cm일 때 대응하는 큰 도형의 변을 구하시오.`,`${x} cm`,'닮은 도형의 대응변 비를 이용해 비례식을 세웁니다.',[step(`${s}:${l}=${small}:x`,'#d45b55'),step(`x=${small}×${l}÷${s}=${x} cm`,'#2878c8')],`${s}:${l}`,`${small} cm`,'?');break;}
-      case 'similar-area-ratio': case 'area-ratio': case 'area-ratio-two': {const s=A,l=A+2,ratio=(l/s)**2;finish(`닮은 두 도형의 대응변 비(작은 도형:큰 도형)가 ${s}:${l}일 때 넓이의 비(큰 도형:작은 도형)를 구하시오.`,`${l*l}:${s*s}`,'닮은 도형의 넓이 비는 대응변 비를 제곱한 값입니다.',[step(`넓이 비=${s}²:${l}²=${s*s}:${l*l}`,'#2878c8')],`${s}:${l}`,'대응변','넓이 비');break;}
+      case 'similar-length': case 'similar-ratio-condition': {if(page===54&&ord===2){const part=2+k,side=6*part,target=3*part;finish(`정사각형의 한 변은 ${side} cm이다. 한 변을 나눈 두 선분의 비가 5:1이고, 다른 변의 해당 선분은 짧은 선분의 3배이다. 짧은 선분을 기준으로 한 다른 변의 길이를 구하시오.`,`${target} cm`,'먼저 한 변을 5:1로 나누어 짧은 선분을 찾고, 그 길이를 3배 합니다.',[step(`${side}÷(5+1)=${part} cm`,'#d45b55'),step(`${part}×3=${target} cm`,'#2878c8')],`${side} cm`,`5:1`,`×3`);}else if(page===54){const t=2*(k+1),side=3*t,diff=side*(side-t)/2,large=side*side/(side+t),small=side*t/(side+t),want=ord===3?'윗부분':'아랫부분',value=ord===3?large:small;finish(`한 변이 ${side} cm인 정사각형 안에 삼각형을 그렸다. 정사각형의 넓이는 삼각형의 넓이보다 ${diff} cm² 더 넓고, 닮은 두 삼각형에서 대응변의 비는 ${side}:${t}이다. 정사각형 한 변을 나눈 두 선분 중 ${want} 길이를 구하시오.`,`${fmt(value)} cm`,'넓이의 차에서 삼각형의 높이를 구하고, 닮은 삼각형의 대응변 비로 변을 나눕니다.',[step(`삼각형 높이는 2×(${side}²−${diff})÷${side}=${side+t} cm입니다.`,'#d45b55'),step(`닮은 삼각형의 선분 비는 ${side}:${t}입니다.`,'#2878c8'),step(`${want} 길이는 ${fmt(value)} cm입니다.`,'#2878c8')],`${side} cm`,`넓이 차 ${diff} cm²`,`${side}:${t}`);}else{const s=A,l=A+2,small=A,x=l;finish(`닮은 두 도형의 대응변 비(작은 도형:큰 도형)는 ${s}:${l}이다. 작은 도형의 한 변이 ${small} cm일 때 대응하는 큰 도형의 변을 구하시오.`,`${x} cm`,'닮은 도형의 대응변 비를 이용해 비례식을 세웁니다.',[step(`${s}:${l}=${small}:□`,'#d45b55'),step(`대응변의 길이는 ${x} cm입니다.`,'#2878c8')],`${s}:${l}`,`${small} cm`,'?');}break;}
+      case 'similar-area-ratio': case 'area-ratio': case 'area-ratio-two': {if(page===55&&ord===3){const qv=2+k,H=3*qv,big=2*qv,small=qv;finish(`평행한 두 변이 ${big} cm, ${small} cm인 사다리꼴에서 내부 점을 지나 두 변과 평행한 선을 그었다. 큰 변과 짧은 변을 밑변으로 한 두 삼각형의 넓이가 같고, 두 높이의 합은 ${H} cm이다. 긴 변 쪽 삼각형의 높이를 구하시오.`,`${qv} cm`,'두 삼각형 넓이가 같으므로 밑변이 2배인 긴 변 쪽 높이는 절반입니다.',[step(`${big}×h=${small}×( ${H}−h )`,'#d45b55'),step(`2h=${H}−h, h=${qv} cm`,'#2878c8')],`${big} cm`,`${small} cm`,`${H} cm`);}else if(page===55){const ratio=ord===4?2:3,unit=2+k,total=(ratio+1)*unit,top=ratio*unit;finish(`높이가 ${total} cm인 직사각형을 가로지르는 선으로 위아래 두 직사각형으로 나누었다. 위쪽 넓이가 아래쪽 넓이의 ${ratio}배일 때 위쪽 직사각형의 높이를 구하시오.`,`${top} cm`,'두 직사각형의 밑변이 같으므로 넓이의 비는 높이의 비와 같습니다.',[step(`위:아래 높이 비=${ratio}:1`,'#d45b55'),step(`${total}÷${ratio+1}×${ratio}=${top} cm`,'#2878c8')],`${ratio}:1`,`${total} cm`,'위쪽 높이');}else{const s=A,l=A+2;finish(`닮은 두 도형의 대응변 비(작은 도형:큰 도형)가 ${s}:${l}일 때 넓이의 비(큰 도형:작은 도형)를 구하시오.`,`${l*l}:${s*s}`,'닮은 도형의 넓이 비는 대응변 비를 제곱한 값입니다.',[step(`대응변 비를 제곱합니다.`,'#d45b55'),step(`${s}²:${l}²=${s*s}:${l*l}`,'#2878c8')],`${s}:${l}`,'대응변','넓이 비');}break;}
       case 'similar-quad-area': {const a=A,b=A+2,ar=a*b;finish(`닮은 직사각형의 대응변 길이가 ${a} cm와 ${b} cm이다. 이 직사각형의 넓이를 구하시오.`,`${fmt(ar)} cm²`,'직사각형 넓이는 두 변의 곱입니다.',[step(`${a}×${b}=${ar} cm²`,'#2878c8')],`${a}`,`${b}`,'넓이');break;}
       case 'similar-triangle-area': case 'similar-triangle-area-two': {const base=A*2,h=B,ar=base*h/2;finish(`밑변이 ${base} cm, 높이가 ${h} cm인 삼각형의 넓이를 구하시오.`,`${fmt(ar)} cm²`,'삼각형 넓이는 밑변×높이÷2입니다.',[step(`${base}×${h}÷2=${ar} cm²`,'#2878c8')],`${base}`,`${h}`,'넓이');break;}
       case 'count-triangles-one': case 'count-triangles-two': {const rows=A,total=rows*(rows+1)/2;finish(`한 변을 ${rows}칸으로 나눈 삼각형 격자에서 위쪽을 향한 가장 작은 삼각형만 센다. 이런 삼각형은 모두 몇 개인가?`,`${total}개`,'각 줄의 위쪽 삼각형 수를 더하면 1+2+…+n입니다.',[step(`줄마다 1개, 2개, …, ${rows}개입니다.`,'#d45b55'),step(`1+2+…+${rows}=${total}개`,'#2878c8')],`${rows}칸`,'위쪽 방향만','개수');break;}
@@ -173,11 +176,12 @@
       const start=bases[unit]||6;
       // Challenge pages 14–15 of each unit use their exercise ordinal to select
       // the nearest instructional reasoning family, retaining a unit-specific model.
-      const slot=page===start+8||page===start+9 ? mod((Number(original.number)||1)-1,8) : mod(page-start,8);
+      const ordSlot=Number(original.number)||1;
+      const slot=page===start+8 ? mod(ordSlot-1,8) : page===start+9 ? mod(ordSlot>4?ordSlot-1:ordSlot+3,8) : mod(page-start,8);
       type=TYPES[start+slot]||TYPES[start];
     }
     const ordinal=Number(original.number)||1;
-    const result=solve(type,i,ordinal);
+    const result=solve(type,i,ordinal,page);
     return {id:`${original.id||`u${original.unit||1}-p${page||0}-${ordinal}`}-similar-${i+1}`,unit:Number(original.unit)||Number(String(original.id||'').match(/u(\d+)/)?.[1])||Math.ceil((page-5)/12),page:page||null,number:ordinal,title:`${result.title} · ${['기초','응용','도전'][Math.floor(i/3)]} ${i%3+1}`,prompt:result.prompt,svg:result.svg,answer:result.answer,hint:result.hint,steps:result.steps};
   }
   root.geoPractice=geoPractice;
