@@ -61,7 +61,10 @@ $('practice-back').textContent='원문으로';
 $('bookmark').className='quiet save-review';
 const promptCopy=document.createElement('p');
 promptCopy.className='practice-question';
-document.querySelector('.question-card').before(promptCopy);
+const questionCard=document.querySelector('.question-card'),problemSurface=document.createElement('div');
+problemSurface.className='tablet-problem-surface';
+questionCard.before(problemSurface);
+problemSurface.append(promptCopy,questionCard,$('draw-layer'));
 function updateActions(){
  const saved=notes.includes(active.id);
  $('bookmark').textContent=saved?'✓ 저장됨':'오답노트 저장';
@@ -70,7 +73,7 @@ function updateActions(){
  $('bookmark').setAttribute('aria-pressed',String(saved));
  practiceNext.textContent=active.isPractice?'유사문제 모아 풀기':'유사문제 풀기';
  promptCopy.hidden=!(active.isPractice||active.typeset);
- if(active.typeset)window.emphasizeGeometry(promptCopy,active);else promptCopy.textContent=active.prompt||'';
+ if(active.prompt&&typeof window.emphasizeGeometry==='function')window.emphasizeGeometry(promptCopy,active);else promptCopy.textContent=active.prompt||'';
 }
 function nextPractice(current){
  const original=source.find(x=>x.id===(current.originalId||current.id));

@@ -46,7 +46,7 @@
      });
      if(q.answer!=null)content.append(make('strong','ps-answer','답　'+(Array.isArray(q.answer)?q.answer.join(', '):q.answer)));
      details.append(summary,content);
-     const big=make('button','ps-study','그림에 풀기');
+     const big=make('button','ps-study','태블릿으로 풀기');
      big.type='button';big.onclick=()=>{sheet.close();open(q,i,[])};
      save.onclick=()=>{
        if(!toggle(q,[])){card.setAttribute('data-feedback','오답노트에 저장하지 못했어요.');return}
