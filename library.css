@@ -16,3 +16,17 @@ main{max-width:1320px;margin:auto;padding:0 clamp(18px,4vw,58px)}.library-title{
 
 .mascot-greeting{max-width:116px;white-space:normal;text-align:center;line-height:1.2;word-break:keep-all}
 @media(max-width:650px){.book-card{min-width:0}.book-card-copy{min-width:0}.book-card-bottom{min-width:0}.chapter-count{min-width:0}.open-book{flex:none;white-space:nowrap}}
+
+/* A longer white logo intro with a blue laser sweep. */
+.brand-intro{transition:opacity .9s ease,visibility .9s ease}
+.brand-intro-lockup{position:relative;isolation:isolate;width:min(366px,84vw);line-height:0}
+.brand-intro-lockup img{position:relative;z-index:1;display:block;width:100%;height:auto;animation:brand-arrive .8s cubic-bezier(.2,.75,.25,1) both}
+.brand-laser-glow{position:absolute;z-index:0;inset:-90% -8%;pointer-events:none;background:radial-gradient(ellipse at 48% 50%,rgba(93,202,255,.3),rgba(112,177,255,.11) 32%,transparent 68%);opacity:0;animation:brand-aura 1.35s ease-out .2s both}
+.brand-laser{position:absolute;z-index:2;top:-85%;bottom:-85%;left:-18%;width:14%;pointer-events:none;opacity:0;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(42,143,255,.45) 24%,#78e5ff 43%,#fff 52%,#1989ff 68%,rgba(57,194,255,.24) 86%,transparent);filter:blur(.6px);box-shadow:0 0 10px #4bc9ff,0 0 24px #278eff;animation:brand-laser-sweep 1.25s cubic-bezier(.16,.65,.26,1) .28s both}
+.brand-laser-flash{position:absolute;z-index:3;left:53%;top:50%;width:15px;height:15px;border-radius:50%;pointer-events:none;background:#fff;box-shadow:0 0 8px 4px #a9f1ff,0 0 24px 12px #54baff;opacity:0;transform:translate(-50%,-50%) scale(.4);animation:brand-laser-flash .46s ease-out .83s both}
+.brand-intro.is-leaving{transition:opacity .9s ease,visibility .9s ease}
+@keyframes brand-laser-sweep{0%{left:-18%;opacity:0}18%{opacity:1}72%{opacity:.95}100%{left:108%;opacity:0}}
+@keyframes brand-aura{0%,100%{opacity:0}28%{opacity:1}65%{opacity:.4}}
+@keyframes brand-laser-flash{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}28%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(2)}}
+
+@media(prefers-reduced-motion:reduce){.brand-laser{left:48%;width:8%;opacity:1;animation:none!important}.brand-laser-flash{opacity:.92;transform:translate(-50%,-50%) scale(1.1);animation:none!important}.brand-laser-glow{opacity:.65;animation:none!important}}

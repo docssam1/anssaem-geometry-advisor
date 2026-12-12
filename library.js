@@ -7,7 +7,7 @@
   ];
   const $=id=>document.getElementById(id),escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const intro=$('brand-intro');
-  if(intro){const finish=()=>{intro.classList.add('is-leaving');setTimeout(()=>intro.remove(),460)};setTimeout(finish,1150)}
+  if(intro){const finish=()=>{intro.classList.add('is-leaving');setTimeout(()=>intro.remove(),900)};setTimeout(finish,3500)}
   let selected=null,timer;
   function show(view){$('library-home').hidden=view!=='home';$('unit-view').hidden=view!=='units';window.scrollTo({top:0,behavior:'smooth'})}
   function mascotMarkup(index){return window.geoMascot?.(index)||'<span class="mascot-fallback" aria-hidden="true">✳</span>'}
