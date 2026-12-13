@@ -38,6 +38,8 @@
  const map=document.querySelector('.study-map'),steps=map.querySelectorAll('.map-track button');
  const friend=document.querySelector('#guide-friend');
  friend.innerHTML=window.geoMascot(1);
+ const travel=map.querySelector('.travel'),trailLength=travel.getTotalLength();
+ travel.style.strokeDasharray=String(trailLength);
  sequence(map,document.querySelector('#guide-play'),steps,'.map-caption p','학습 안내',3000,i=>{
    for(const prop of ['--x','--y'])friend.style.setProperty(prop,steps[i].style.getPropertyValue(prop));
    map.style.setProperty('--offset',String(trailLength*(1-i/(steps.length-1))));

@@ -7,11 +7,33 @@
   <meta name="description" content="안쌤 경시사고력 어드바이저에서 세 권의 교재를 골라 단원별로 공부해요.">
   <title>안쌤 경시사고력 어드바이저</title>
   <link rel="icon" href="info_logo.png" type="image/png">
-  <link rel="stylesheet" href="library.css?v=4">
+  <link rel="stylesheet" href="library.css?v=5">
+  <link rel="stylesheet" href="intro.css?v=2">
   <link rel="stylesheet" href="guide.css?v=4">
 </head>
 <body>
-  <div class="brand-intro" id="brand-intro" aria-hidden="true"><div class="brand-intro-lockup"><span class="brand-laser-glow"></span><img src="info_logo.png" alt=""><span class="brand-laser"></span><span class="brand-laser-flash"></span></div></div>
+  <div class="bi" id="brand-intro" role="presentation">
+    <div class="bi-door l"></div><div class="bi-door r"></div>
+    <div class="bi-stage">
+      <div class="bi-glow"></div>
+      <svg class="bi-draw" viewBox="-500 -330 1000 660" aria-hidden="true">
+        <circle cx="0" cy="0" r="270" pathLength="1"/>
+        <path d="M0 -270L233.8 135L-233.8 135Z" pathLength="1" style="animation-delay:.25s"/>
+        <path class="gold" d="M0 -270V135M-233.8 135L116.9 -67.5M233.8 135L-116.9 -67.5" pathLength="1" style="animation-delay:.55s"/>
+        <circle class="pink" cx="0" cy="0" r="135" pathLength="1" style="animation-delay:.8s"/>
+        <path d="M-480 135H480M-480 -270H480" pathLength="1" style="animation-delay:.4s"/>
+        <path class="gold" d="M-205 135A30 30 0 0 0 -208 119M205 135A30 30 0 0 1 208 119M-15 -244A30 30 0 0 0 15 -244" pathLength="1" style="animation-delay:1s"/>
+      </svg>
+      <div class="bi-books" aria-hidden="true">
+        <div class="bi-book"><img src="algebra.png" alt=""><i data-mascot="0"></i></div>
+        <div class="bi-book"><img src="geometry.png" alt=""><i data-mascot="3"></i></div>
+        <div class="bi-book"><img src="problem.png" alt=""><i data-mascot="6"></i></div>
+      </div>
+      <p class="bi-title" aria-hidden="true"><span data-say="안쌤 경시사고력 "></span><em>어드바이저</em></p>
+      <div class="bi-logo"><img src="info_logo.png" alt="안쌤 영재교육연구소"></div>
+    </div>
+    <button type="button" class="bi-skip">건너뛰기</button>
+  </div>
   <header class="site-header">
     <a class="site-brand" id="home-link" href="#home" aria-label="안쌤 경시사고력 어드바이저 처음으로">
       <img src="info_logo.png" alt="안쌤 경시사고력 어드바이저">
@@ -72,7 +94,7 @@
           <div class="map-track">
             <svg aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none" fill="none">
               <path id="trail" d="M25 125 C60 125 67 100 105 100 S145 75 185 75 S225 51 265 51 S307 27 375 25" stroke="#b6c5db" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/>
-              <use href="#trail" class="travel" stroke="#255eb3" stroke-width="3" stroke-dasharray="440" stroke-linecap="round"/>
+              <path class="travel" d="M25 125 C60 125 67 100 105 100 S145 75 185 75 S225 51 265 51 S307 27 375 25" stroke="#255eb3" stroke-width="3" stroke-linecap="round"/>
             </svg>
             <span id="guide-friend" aria-hidden="true"></span>
             <button type="button" style="--x:7%;--y:84%" aria-current="step"><b>1</b>읽기</button>
@@ -107,8 +129,9 @@
   </main>
   <div class="toast" id="library-toast" role="status" aria-live="polite"></div>
   <script src="characters.js"></script>
-  <script src="reader.js?v=7"></script>
-  <script src="library.js?v=4"></script>
-  <script src="guide.js?v=4"></script>
+  <script src="intro.js?v=1"></script>
+  <script src="reader.js?v=8"></script>
+  <script src="library.js?v=5"></script>
+  <script src="guide.js?v=5"></script>
 </body>
 </html>

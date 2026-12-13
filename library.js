@@ -6,8 +6,6 @@
     {id:'problem',counts:[38,36,30,35,32,30,30,28],title:'문제 해결력',cover:'problem.png',accent:'#5067bd',wash:'#eef2ff',mascot:6,greet:'안녕! 단서를 찾아봐요.',subtitle:'차근차근 생각을 이어가요.',units:['요일, 날짜, 나이','무게와 들이','비와 비율','속력','시간','규칙 찾기','대책','논리 추리']}
   ];
   const $=id=>document.getElementById(id),escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const intro=$('brand-intro');
-  if(intro){const finish=()=>{intro.classList.add('is-leaving');setTimeout(()=>intro.remove(),900)};setTimeout(finish,3500)}
   let selected=null,timer;
   function show(view){$('library-home').hidden=view!=='home';$('unit-view').hidden=view!=='units';window.scrollTo({top:0,behavior:'smooth'})}
   function mascotMarkup(index){return window.geoMascot?.(index)||'<span class="mascot-fallback" aria-hidden="true">✳</span>'}
