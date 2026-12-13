@@ -275,7 +275,7 @@
       itemsOf(i).forEach(function (list) { list.forEach(function (node) { set(node, i < n || (i === n && !animate) ? 1 : 0); }); });
     });
     el.say.textContent = board.steps[n].say; el.say.scrollTop = 0;
-    if (!animate) { paint(); var g = el.paper.querySelector('[data-step="' + n + '"]'); if (g && g.childNodes.length) reveal(el.paper, g); return; }
+    if (!animate) { paint(); var g = el.paper.querySelector('[data-step="' + n + '"]'); if (g && g.childNodes.length) reveal(el.paper, g); if (st.playing) finished(); return; }
     var lists = itemsOf(n);
     /* 그림의 표시를 먼저, 그다음 종이에 쓴다 */
     lists.forEach(function (list) {
@@ -331,7 +331,7 @@
       im.src = q.image;
     });
   }
-  function open(q, fallback) {
+  function open(q, fallback, options) {
     if (!dlg) build();
     var ready = document.fonts && document.fonts.load ? document.fonts.load('44px Gaegu', '가1').catch(function () {}) : Promise.resolve();
     return Promise.all([natural(q), ready]).then(function (got) {
@@ -340,7 +340,7 @@
       var board = authored || auto(q, fallback && fallback.steps, size.w, size.h);
       var still = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
       halt();
-      st = { board: board, step: 0, queue: [], playing: !still, speed: 1, still: still, raf: 0, wait: 0 };
+      st = { board: board, step: 0, queue: [], playing: options && typeof options.autoplay === 'boolean' ? options.autoplay : !still, speed: 1, still: still, raf: 0, wait: 0 };
       el.b.textContent = (q.page ? q.page + '쪽 · ' : '') + (q.title || '풀이');
       var fig = figure(q, board);
       el.figure.innerHTML = (q.prompt ? '<p>' + esc(q.prompt) + '</p>' : '') + fig;

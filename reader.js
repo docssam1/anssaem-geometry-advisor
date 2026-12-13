@@ -59,7 +59,7 @@ window.openReader=async (book,unit)=>{
  if(run!==sequence)return;
  sessionStorage.setItem(keyName,secret);
  const frame=document.createElement('iframe');frame.title=chapters[unit-1];
- frame.srcdoc=html.replace(/src="(app|board)\.js(?:\?v=4|\?v=5|\?v=6)?"/g,'src="$1.js?v=7"').replace('href="styles.css"','href="styles.css?v=7"').replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script><script src="fractions.js?v=4"></script><link rel="stylesheet" href="practice-sheet.css?v=2"><script src="emphasis.js"></script><script src="book-print.js"></script><script src="practice-sheet.js?v=2"></script>'+(book==='algebra'?'':'<script src="live-board.js?v=1"></script><script>'+boards.replaceAll('</','<\\/')+'</script>'));
+ frame.srcdoc=html.replace(/src="(app|board)\.js(?:\?v=4|\?v=5|\?v=6)?"/g,'src="$1.js?v=8"').replace('href="styles.css"','href="styles.css?v=8"').replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script>'+(book==='algebra'?'<style>#answer-form{display:none!important}</style>':'')+'<script src="fractions.js?v=4"></script><link rel="stylesheet" href="practice-sheet.css?v=2"><script src="emphasis.js"></script><script src="book-print.js"></script><script src="practice-sheet.js?v=2"></script>'+(book==='algebra'?'':'<script src="live-board.js?v=2"></script><script>'+boards.replaceAll('</','<\\/')+'</script>'));
  body.replaceChildren(frame);
  document.querySelectorAll('.unit-button').forEach((button,i)=>button.setAttribute('aria-current',String(i+1===unit)));
  }catch(err){if(run===sequence)body.textContent=err.message}

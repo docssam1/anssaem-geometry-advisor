@@ -34,6 +34,7 @@
 .combo-visual text{font-family:Gaegu,"Apple SD Gothic Neo",sans-serif}
 .answer-box{display:none!important}
 .solution-open{display:inline-flex!important;visibility:visible!important}
+.solution-auto{margin:12px 0 0 7px;min-height:42px;padding:8px 15px;border:1px solid #255eb3;border-radius:6px;background:#eef4ff;color:#194a91;font-weight:800;cursor:pointer}.solution-auto[aria-pressed=true]{background:#255eb3;color:#fff}
 .tablet-problem-surface{position:relative;isolation:isolate;overflow:hidden;padding:clamp(12px,2vw,22px);border:1px solid #d4deed;border-radius:12px;background:#fff;box-shadow:inset 0 3px 0 #2b5fa8}
 .tablet-problem-surface .practice-question{position:relative;margin:0;padding:2px 2px 14px;color:#1c2b3e;font-size:clamp(18px,2vw,23px);line-height:1.7}
 .tablet-problem-surface .question-card{min-height:180px;border:0;border-top:1px solid #e2e8f1;border-radius:0;overflow:visible}
