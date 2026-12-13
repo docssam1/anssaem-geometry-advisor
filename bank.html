@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdfb">
+  <title>안쌤 경시사고력 문제은행</title>
+  <link rel="icon" href="info_logo.png" type="image/png">
+  <link rel="stylesheet" href="bank.css?v=1">
+</head>
+<body>
+  <header class="bank-top">
+    <a class="back" href="index.html">← 교재 홈</a>
+    <div class="brand"><span>안쌤 경시사고력</span><h1>문제은행</h1></div>
+    <ol class="flow" aria-label="문제 제작 단계">
+      <li class="on" id="flow1"><b>1</b>유형 선택</li>
+      <li id="flow2"><b>2</b>문제 검토</li>
+    </ol>
+  </header>
+
+  <section class="gate" id="gate">
+    <form id="gate-form">
+      <h2>문제은행 열기</h2>
+      <p id="gate-message">교재 열람 코드를 입력해 주세요.</p>
+      <label for="gate-code">교재 열람 코드</label>
+      <input id="gate-code" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required>
+      <button type="submit">문제은행 열기</button>
+    </form>
+  </section>
+
+  <main class="select-step" id="select-step" hidden>
+    <header class="step-head">
+      <div><span class="kicker">STEP 1</span><h2>학습지 범위 선택</h2></div>
+      <p>교재 문제 하나가 유형 하나입니다. 유사문제는 난이도를 골라 새로 만듭니다.</p>
+    </header>
+    <div class="book-filter" role="group" aria-label="교재 고르기" id="book-filter"></div>
+    <div class="select-layout">
+      <section class="tree" aria-label="단원과 유형">
+        <div class="tree-head"><h3>단원과 유형</h3><input type="search" id="type-search" placeholder="유형 이름·쪽 번호 검색" aria-label="유형 검색"></div>
+        <div id="tree-list"></div>
+      </section>
+      <aside class="compose" aria-label="학습지 구성">
+        <span class="kicker">학습지 만들기</span>
+        <h3>학습지 구성</h3>
+        <label class="line"><b>1)</b> 교재의 원본 문제 <select id="opt-original"><option value="1" selected>1</option><option value="0">0</option></select> 개와</label>
+        <label class="line"><b>2)</b> 유사문제 <select id="opt-similar"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>20</option></select> 개로 만듭니다.</label>
+        <label class="line"><b>3)</b> 유사문제 난이도는 <select id="opt-level"><option value="0">쉬움</option><option value="1" selected>기준</option><option value="2">어려움</option><option value="mix">세 단계 섞어서</option></select></label>
+        <div class="metrics"><div><span>선택한 유형</span><strong id="sum-types">0개</strong></div><div><span>예상 문항</span><strong id="sum-count">0문항</strong></div></div>
+        <label class="field">학생 이름<input id="opt-name" type="text" maxlength="20" autocomplete="off"></label>
+        <label class="switch">이름 워터마크<input id="opt-mark" type="checkbox" checked></label>
+        <div class="chosen" id="chosen"></div>
+      </aside>
+    </div>
+    <footer class="step-foot">
+      <p id="foot-sum">선택한 유형 0개 · 예상 0문항</p>
+      <button type="button" id="make" disabled>문제 구성하기 →</button>
+    </footer>
+  </main>
+
+  <section class="sheet-step" id="sheet-step" hidden>
+    <div class="toolbar">
+      <button type="button" id="back">← 유형 다시 선택</button>
+      <div class="tabs" role="tablist"><button type="button" role="tab" id="tab-problem" aria-selected="true">문제</button><button type="button" role="tab" id="tab-answer" aria-selected="false">정답·풀이</button></div>
+      <div class="actions">
+        <button type="button" id="remake">새 문제</button>
+        <div class="print-menu">
+          <button type="button" class="primary" id="print-open" aria-expanded="false">인쇄 선택</button>
+          <div id="print-list" hidden>
+            <button type="button" data-print="problem">문제만 인쇄</button>
+            <button type="button" data-print="key">정답만 인쇄</button>
+            <button type="button" data-print="solution">정답·풀이 인쇄</button>
+            <button type="button" data-print="all">문제 + 정답·풀이 인쇄</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="review">
+      <aside class="side">
+        <span class="kicker">안쌤 경시사고력</span>
+        <h2 id="sheet-title">학습지</h2>
+        <p id="sheet-meta"></p>
+        <dl><dt>이름</dt><dd id="sheet-name"></dd></dl>
+        <ol id="sheet-list"></ol>
+      </aside>
+      <div class="paper-area">
+        <div id="problem-pages"></div>
+        <div id="answer-pages" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="bank.js?v=1"></script>
+</body>
+</html>

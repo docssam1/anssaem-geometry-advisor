@@ -81,7 +81,7 @@ function updateActions(){
 function nextPractice(current){
  const original=source.find(x=>x.id===(current.originalId||current.id));
  if(!original)return;
- const items=Array.from({length:9},(_,i)=>window.geoPractice(original,i));
+ const items=Array.from({length:9},(_,i)=>window.geoPractice(original,i)).filter(Boolean);
  window.showPracticeSheet({
    items,current:current.id,saved:id=>notes.includes(id),
    toggle(q,values){

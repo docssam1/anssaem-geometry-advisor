@@ -125,7 +125,8 @@
   function binom(n,k){let out=1;for(let j=1;j<=k;j++)out=out*(n-j+1)/j;return Math.round(out)}
   function fact(n){let f=1;for(let i=2;i<=n;i++)f*=i;return f}
   root.geoPractice=function(original,index){
-    original=original||{};const unit=Number(original.unit)||Number(String(original.id||'').match(/u(\d+)/)?.[1])||0;
+    original=original||{};if(root.GEOBANK&&root.GEOBANK.has(original.id))return root.GEOBANK.similar(original,index); // 문제은행 생성기
+    const unit=Number(original.unit)||Number(String(original.id||'').match(/u(\d+)/)?.[1])||0;
     if(root.BOOK_ID==='problem'&&unit>=1&&unit<=8)return build(original,index,unit,sourceType(original,unit));
     if(root.BOOK_ID!=='problem'&&unit>=9&&unit<=12)return build(original,index,unit,sourceType(original,unit));
     return previous?previous(original,index):null;
