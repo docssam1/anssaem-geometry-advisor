@@ -47,9 +47,80 @@
     hide: function (pts) { return { k: 'fill', d: 'M' + pts.map(function (p) { return r1(p[0]) + ' ' + r1(p[1]); }).join('L') + 'Z', color: '#fff', op: 1 }; }
   };
 
+  /* ---------- 손판서 파일이 함께 쓰는 도우미. 좌표를 받는 것은 모두 획 목록(배열)이다 ---------- */
+  var kit = {
+    S: function (say, draw, write) { return { say: say, draw: draw || [], write: write || [] }; },
+    board: function (id, w, h, steps, pad) { (root.GEO_BOARDS = root.GEO_BOARDS || {})[id] = { w: w, h: h, pad: pad, steps: steps }; },
+    ans: function (t) { return { t: '답  ' + t, c: GREEN, ring: t, size: 50 }; },
+    red: function (t) { return { t: t, c: RED }; }, blue: function (t) { return { t: t, c: BLUE }; },
+    green: function (t) { return { t: t, c: GREEN }; }, orange: function (t) { return { t: t, c: ORANGE }; },
+    seg: function (a, b, c, o) { return tools.line([a, b], c, o); },
+    poly: function (pts, c, o) { return tools.line(pts.concat([pts[0]]), c, o); },
+    dots: function (list, c) { return list.map(function (p) { return tools.dot(p, c); }); },
+    cross: function (p, r, c) { return [tools.line([[p[0] - r, p[1] - r], [p[0] + r, p[1] + r]], c || RED), tools.line([[p[0] + r, p[1] - r], [p[0] - r, p[1] + r]], c || RED)]; },
+    ring: function (p, r, c) { return tools.circle(p, r, c || RED); },
+    rect: function (x, y, w, h, c, o) { return tools.line([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], c || INK, o); },
+    arrow: function (a, b, c, o) {
+      var t = Math.atan2(b[1] - a[1], b[0] - a[0]), n = (o && o.head) || 14;
+      return [tools.line([a, b], c, o), tools.line([[b[0] - n * Math.cos(t - .45), b[1] - n * Math.sin(t - .45)], b, [b[0] - n * Math.cos(t + .45), b[1] - n * Math.sin(t + .45)]], c, { w: (o && o.w) || 4.5 })];
+    },
+    /* 두 점 사이 길이를 점선 호로 묶고 이름을 쓴다. bend>0 이면 진행 방향의 왼쪽(가로선이면 위)으로 부푼다 */
+    span: function (a, b, label, c, o) {
+      var bend = o && o.bend !== undefined ? o.bend : 26, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+      var nx = dy / L, ny = -dx / L, pts = [], i, t, k;
+      for (i = 0; i <= 16; i += 1) { t = i / 16; k = 4 * t * (1 - t) * bend; pts.push([a[0] + dx * t + nx * k, a[1] + dy * t + ny * k]); }
+      var far = bend + (bend < 0 ? -20 : 20);
+      return [tools.line(pts, c || BLUE, { dash: true, w: 2.6 }), label ? tools.text(a[0] + dx / 2 + nx * far, a[1] + dy / 2 + ny * far, label, c || BLUE, Object.assign({ vmid: true }, o)) : []];
+    },
+    /* 가운데 정렬 표. cols = 칸 너비 목록, rows = [[글자...]...]. o = { rowH, size, color, head(첫 줄 칠), headCol(첫 칸 칠) } */
+    table: function (x, y, cols, rows, o) {
+      o = o || {};
+      var h = o.rowH || 50, W = cols.reduce(function (a, b) { return a + b; }, 0), out = [], i, j, cx;
+      if (o.head) out.push(tools.fill([[x, y], [x + W, y], [x + W, y + h], [x, y + h]], '#9aa7bd', { op: .18 }));
+      if (o.headCol) out.push(tools.fill([[x, y], [x + cols[0], y], [x + cols[0], y + h * rows.length], [x, y + h * rows.length]], '#9aa7bd', { op: .18 }));
+      for (i = 0; i <= rows.length; i += 1) out.push(tools.line([[x, y + h * i], [x + W, y + h * i]], INK, { w: 2 }));
+      for (j = 0, cx = x; j <= cols.length; j += 1) { out.push(tools.line([[cx, y], [cx, y + h * rows.length]], INK, { w: 2 })); cx += cols[j] || 0; }
+      rows.forEach(function (row, r) {
+        var left = x;
+        row.forEach(function (cell, c) {
+          if (cell !== '' && cell != null) out.push(tools.text(left + cols[c] / 2, y + h * r + h / 2, String(cell), o.color || INK, { size: o.size || 28, vmid: true }));
+          left += cols[c];
+        });
+      });
+      return out;
+    },
+    /* 표의 r 행 c 칸 가운데 */
+    cell: function (x, y, cols, rowH, r, c) { return [x + cols.slice(0, c).reduce(function (a, b) { return a + b; }, 0) + cols[c] / 2, y + rowH * r + rowH / 2]; },
+    /* 선분도: parts = [{ v:길이 비, t:'안쪽 글자', c:색, fill:true }...] 를 폭 w 에 이어 그린다 */
+    bar: function (x, y, w, parts, o) {
+      o = o || {};
+      var h = o.h || 40, total = parts.reduce(function (a, p) { return a + p.v; }, 0), at = x, out = [];
+      parts.forEach(function (p) {
+        var pw = w * p.v / total, box = [[at, y], [at + pw, y], [at + pw, y + h], [at, y + h]];
+        if (p.fill) out.push(tools.fill(box, p.c || BLUE));
+        out.push(tools.line(box.concat([box[0]]), p.c || BLUE, { w: 3 }));
+        if (p.t) out.push(tools.text(at + pw / 2, y + h / 2, p.t, p.c || BLUE, { size: o.size || 28, vmid: true }));
+        at += pw;
+      });
+      return out;
+    }
+  };
+
   /* ---------- 글자 폭과 분수 ---------- */
   var meter = document.createElement('canvas').getContext('2d');
-  function width(s, size) { meter.font = size + 'px ' + FONT; return meter.measureText(s).width; }
+  /* 손글씨 글꼴은 점 이름 ㄱㄴㄷ을 아주 작게 그려서 낱자만 키운다 */
+  var JAMO = /[\u3131-\u314E]/, BIG = 1.35, TIGHT = .17;
+  function width(s, size) {
+    meter.font = size + 'px ' + FONT;
+    var w = meter.measureText(s).width;
+    var prev = false;
+    Array.from(s).forEach(function (ch) {
+      var jamo = JAMO.test(ch);
+      if (jamo) w += meter.measureText(ch).width * (BIG - 1) - (prev ? size * TIGHT : 0);
+      prev = jamo;
+    });
+    return w;
+  }
   function pieces(s) {
     var out = [], last = 0, re = /(\d+|□)\s?\/\s?(\d+|□)/g, m;
     while ((m = re.exec(s))) { if (m.index > last) out.push({ t: s.slice(last, m.index) }); out.push({ n: m[1], d: m[2] }); last = re.lastIndex; }
@@ -73,7 +144,12 @@
   }
   function chars(s, x, y, size, color) {
     var h = '<text font-family=\'' + FONT + '\' font-size="' + size + '" fill="' + color + '" x="' + r1(x) + '" y="' + r1(y) + '" xml:space="preserve">';
-    Array.from(s).forEach(function (ch) { h += '<tspan class="lb-ch">' + esc(ch) + '</tspan>'; });
+    var prev = false;
+    Array.from(s).forEach(function (ch) {
+      var jamo = JAMO.test(ch);
+      h += '<tspan class="lb-ch"' + (jamo ? ' font-size="' + r1(size * BIG) + '"' + (prev ? ' dx="' + r1(-size * TIGHT) + '"' : '') : '') + '>' + esc(ch) + '</tspan>';
+      prev = jamo;
+    });
     return h + '</text>';
   }
   /* 한 줄을 종이에 쓴다. 분수는 위아래로 쌓는다 */
@@ -92,8 +168,9 @@
     });
     return h;
   }
-  function ringPath(x, y, w, size) {
-    var h = size * 1.18, r = h / 2, X = x - 14, Y = y - size * .88, W = w + 28;
+  function ringPath(x, y, w, size, tall) {
+    /* 분수는 위아래로 쌓이므로 동그라미를 더 크게 두른다 */
+    var h = size * (tall ? 1.8 : 1.18), r = h / 2, X = x - (tall ? 26 : 14), Y = y - size * (tall ? 1.16 : .88), W = Math.max(w + (tall ? 52 : 28), h);
     return '<path class="lb-pen" pathLength="1" fill="none" stroke="' + RED + '" stroke-width="3.6" d="M' + r1(X + W * .45) + ' ' + r1(Y) + 'H' + r1(X + W - r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 0 1 0 ' + r1(h) + 'H' + r1(X + r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 0 1 0 ' + r1(-h) + 'H' + r1(X + W * .55) + '"/>';
   }
 
@@ -109,8 +186,8 @@
   /* 그림·밑그림 위의 획. s 는 좌표를 화면 크기로 바꾸는 배율 */
   function stroke(o, s) {
     if (o.k === 'move') return '<polygon class="lb-move" data-op="' + esc(JSON.stringify(o)) + '" points="' + points(o.from) + '" fill="' + o.color + '" fill-opacity="' + (o.op || .3) + '" stroke="' + o.color + '" stroke-width="' + r1(3.5 / s) + '" stroke-linejoin="round"/>';
-    if (o.k === 'path') return '<path class="' + (o.dash ? 'lb-fade' : 'lb-pen') + '"' + (o.dash ? ' stroke-dasharray="' + r1(9 / s) + ' ' + r1(8 / s) + '"' : ' pathLength="1"') + ' d="' + o.d + '" fill="none" stroke="' + o.color + '" stroke-width="' + r1((o.w || 4.5) / s) + '"' + (o.soft ? ' stroke-opacity=".5"' : '') + '/>';
-    if (o.k === 'fill') return '<path class="lb-fade" d="' + o.d + '" fill="' + o.color + '" fill-opacity="' + (o.op || .22) + '"/>';
+    if (o.k === 'path') return '<path class="' + (o.quick ? 'lb-fade lb-quick' : o.dash ? 'lb-fade' : 'lb-pen') + '"' + (o.dash ? ' stroke-dasharray="' + r1(9 / s) + ' ' + r1(8 / s) + '"' : o.quick ? '' : ' pathLength="1"') + ' d="' + o.d + '" fill="none" stroke="' + o.color + '" stroke-width="' + r1((o.w || 4.5) / s) + '"' + (o.soft ? ' stroke-opacity=".5"' : '') + '/>';
+    if (o.k === 'fill') return '<path class="lb-fade' + (o.quick ? ' lb-quick' : '') + '" d="' + o.d + '" fill="' + o.color + '" fill-opacity="' + (o.op || .22) + '"/>';
     if (o.k === 'dot') return '<circle class="lb-fade" cx="' + o.p[0] + '" cy="' + o.p[1] + '" r="' + r1(6.5 / s) + '" fill="' + o.color + '"/>';
     var size = (o.size || 30) / s, y = o.y + (o.vmid ? size * .34 : 0);
     return '<g stroke="#fff" stroke-width="' + r1(5 / s) + '" paint-order="stroke">' + chars(o.s, o.x - (o.mid === false ? 0 : width(o.s, size) / 2), y, size, o.color) + '</g>';
@@ -277,7 +354,7 @@
         wrap(w.t, size, PAPER - x - 30).forEach(function (row, j) {
           var yy = y + size;
           h += written(row, x + (j ? 26 : 0), yy, size, color);
-          if (w.ring && row.indexOf(w.ring) >= 0) { var head = row.slice(0, row.lastIndexOf(w.ring)); h += ringPath(x + (j ? 26 : 0) + lineWidth(head, size), yy, lineWidth(w.ring, size), size); }
+          if (w.ring && row.indexOf(w.ring) >= 0) { var head = row.slice(0, row.lastIndexOf(w.ring)); h += ringPath(x + (j ? 26 : 0) + lineWidth(head, size), yy, lineWidth(w.ring, size), size, /\d\s?\/\s?\d/.test(w.ring)); }
           y += Math.max(LINE, size * 1.3) + (/\d\s?\/\s?\d/.test(row) ? size * .55 : 0);
         });
       });
@@ -286,10 +363,10 @@
     return any ? '<svg viewBox="0 0 ' + PAPER + ' ' + Math.ceil(y + 20) + '" role="img" aria-label="문제 아래에 쓴 손글씨 풀이">' + groups.join('') + '</svg>' : '';
   }
 
-  function figure(q, board) {
+  function figure(q, board, room) {
     var W = board.w, H = board.h, pad = board.pad || [10, 10, 10, 10];
     var vw = W + pad[1] + pad[3], vh = H + pad[0] + pad[2];
-    var wide = Math.max(280, el.card.clientWidth - 20), tall = Math.max(260, root.innerHeight * .66);
+    var wide = room || Math.max(280, el.card.clientWidth - 20), tall = Math.max(260, root.innerHeight * .66);
     var shown = Math.min(wide, tall * vw / vh, 900), s = shown / vw;
     var img = q.image ? '<image href="' + esc(q.image) + '" width="' + W + '" height="' + H + '"/>' : '';
     if (!q.image && q.svg) {
@@ -298,7 +375,10 @@
     }
     if (!img) return '';
     return '<svg style="max-width:' + Math.round(shown) + 'px" viewBox="' + -pad[3] + ' ' + -pad[0] + ' ' + vw + ' ' + vh + '" role="img" aria-label="문제 그림">' + img
-      + board.steps.map(function (step, i) { return '<g data-step="' + i + '">' + (step.draw || []).flat().map(function (o) { return stroke(o, s); }).join('') + '</g>'; }).join('') + '</svg>';
+      // map = [배율, 가로 이동, 세로 이동]: 그림을 다시 자른 문항에서 예전 좌표의 표시를 새 그림에 맞춘다.
+      + (board.map ? '<g transform="translate(' + board.map[1] + ' ' + board.map[2] + ') scale(' + board.map[0] + ')">' : '')
+      + board.steps.map(function (step, i) { var k = board.map ? s * board.map[0] : s; return '<g data-step="' + i + '">' + (step.draw || []).flat().map(function (o) { return stroke(o, k); }).join('') + '</g>'; }).join('')
+      + (board.map ? '</g>' : '') + '</svg>';
   }
 
   function itemsOf(n) { return Array.from(el.sheet.querySelectorAll('[data-step="' + n + '"]')).map(function (g) { return Array.from(g.querySelectorAll('.lb-pen,.lb-fade,.lb-ch,.lb-move')); }); }
@@ -349,10 +429,13 @@
         var ms = 34;
         if (node.classList.contains('lb-pen')) { var m = node.getScreenCTM(); ms = 220 + Math.min(900, node.getTotalLength() * (m ? Math.abs(m.a) : 1) * 1.5); }
         else if (node.classList.contains('lb-move')) ms = 1100;
-        else if (node.classList.contains('lb-fade')) ms = 160;
+        else if (node.classList.contains('lb-fade')) ms = node.classList.contains('lb-quick') ? 30 : 160;
         st.queue.push({ node: node, ms: ms });
       });
     });
+    /* 그릴 것이 많은 단계도 16초 안에 끝나게 빠르기를 맞춘다 */
+    var total = st.queue.reduce(function (t, item) { return t + item.ms; }, 0);
+    if (total > 16000) st.queue.forEach(function (item) { item.ms *= 16000 / total; });
     st.t = 0; st.last = 0; paint();
     st.raf = requestAnimationFrame(tick);
   }
@@ -422,5 +505,8 @@
     });
   }
 
-  root.LiveBoard = { open: open, close: function () { opening += 1; close(); }, tools: tools, sentences: sentences, equations: equations };
+  /* 검사용: 화면 없이 끝 상태의 그림과 종이를 만든다 */
+  function preview(q, board, room) { return { fig: figure(q, board, room), paper: layout(board) }; }
+
+  root.LiveBoard = { open: open, close: function () { opening += 1; close(); }, tools: tools, kit: kit, sentences: sentences, equations: equations, preview: preview, pose: pose };
 })(window);
