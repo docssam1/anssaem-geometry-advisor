@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="select.css?v=1">
   <link rel="stylesheet" href="intro.css?v=2">
   <link rel="stylesheet" href="guide.css?v=4">
+  <link rel="stylesheet" href="promo.css?v=1">
 </head>
 <body>
   <div class="bi" id="brand-intro" role="presentation">
@@ -45,10 +46,44 @@
   </header>
   <main>
     <section class="library-home" id="library-home" aria-labelledby="library-title">
-      <div class="library-title"><p class="eyebrow">안쌤 경시사고력</p><h1 id="library-title">안쌤 경시사고력 어드바이저</h1><p class="hero-description">교재를 골라 단원별로 공부를 시작해요.</p></div>
+      <div class="library-title"><p class="eyebrow">안쌤 경시사고력</p><h1 id="library-title">안쌤 경시사고력 어드바이저</h1><p class="hero-description">교재를 골라 단원별로 공부를 시작해요. <a class="hero-ad" href="#about">▶ 30초 소개 보기</a></p></div>
       <section class="shelf" id="book-shelf" aria-labelledby="shelf-title">
         <div class="shelf-heading"><div><p class="eyebrow">교재 선택</p><h2 id="shelf-title">공부할 책을 골라요</h2></div><span class="shelf-count">01 — 03</span></div>
         <div class="book-grid" id="book-grid"></div>
+      </section>
+      <section class="tools" aria-labelledby="tools-title">
+        <div class="shelf-heading"><div><p class="eyebrow">진단과 연습</p><h2 id="tools-title">약한 곳을 찾고, 다시 풀어요</h2></div></div>
+        <div class="tool-grid">
+          <a class="tool-card test" href="test.html">
+            <span class="tool-art"><svg viewBox="0 0 200 150" aria-hidden="true"><rect x="18" y="30" width="28" height="24" rx="6"/><rect x="52" y="30" width="28" height="24" rx="6"/><rect x="86" y="30" width="28" height="24" rx="6" class="hit"/><path class="x" d="M95 37l10 10M105 37l-10 10"/><rect x="120" y="30" width="28" height="24" rx="6"/><rect x="154" y="30" width="28" height="24" rx="6"/><rect x="18" y="60" width="28" height="24" rx="6"/><rect x="52" y="60" width="28" height="24" rx="6"/><rect x="86" y="60" width="28" height="24" rx="6"/><rect x="120" y="60" width="28" height="24" rx="6" class="hit"/><path class="x" d="M129 67l10 10M139 67l-10 10"/><rect x="154" y="60" width="28" height="24" rx="6" class="hit"/><path class="x" d="M163 67l10 10M173 67l-10 10"/><rect x="18" y="90" width="28" height="24" rx="6"/><rect x="52" y="90" width="28" height="24" rx="6"/><rect x="86" y="90" width="28" height="24" rx="6"/><rect x="120" y="90" width="28" height="24" rx="6"/><rect x="154" y="90" width="28" height="24" rx="6"/><path class="base" d="M20 138H182"/><path class="bar" d="M20 130h24M58 130h24M96 130h24M134 130h24" /></svg></span>
+            <span class="tool-copy"><span class="eyebrow">진단 테스트</span><strong>틀린 번호만 누르면 분석지가 나와요</strong><span>대수·기하·조합·문제 해결력 20문항씩. 약한 단원, 먼저 풀 교재 쪽수, 유사문제까지 한 번에.</span><em>진단 시작하기 →</em></span>
+          </a>
+          <a class="tool-card bank" href="bank.html">
+            <span class="tool-art"><svg viewBox="0 0 200 150" aria-hidden="true"><rect class="sheet back" x="54" y="10" width="104" height="128" rx="6"/><rect class="sheet mid" x="44" y="16" width="104" height="128" rx="6"/><rect class="sheet" x="32" y="22" width="104" height="124" rx="6"/><path class="line" d="M44 38h54M44 50h80M44 58h66"/><path class="shape" d="M50 118V74l44 44z"/><path class="edge" d="M50 74h44v44H50z M50 74l44 44"/><path class="line" d="M102 84h24M102 96h24M102 108h18"/><g class="tags"><rect x="140" y="42" width="46" height="20" rx="10"/><rect x="146" y="70" width="46" height="20" rx="10"/><rect x="140" y="98" width="52" height="20" rx="10"/></g><g class="labels"><text x="163" y="56">쉬움</text><text x="169" y="84">기준</text><text x="166" y="112">어려움</text></g></svg></span>
+            <span class="tool-copy"><span class="eyebrow">문제은행</span><strong>유사문제 학습지를 바로 만들어요</strong><span>교재 926문항마다 숫자를 바꾼 유사문제. 난이도 3단계를 골라 정답·풀이와 함께 A4 인쇄·PDF.</span><em>학습지 만들기 →</em></span>
+          </a>
+        </div>
+      </section>
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="about-head"><p class="eyebrow">프로그램 소개</p><h2 id="about-title">진단하고, 약한 곳부터 공부해요</h2><p>안쌤 경시사고력 세 권(대수 · 기하＋조합 · 문제 해결력)을 중심으로 진단, 손글씨 풀이, 유사문제 연습을 한곳에서 이어 가는 학습 도우미예요.</p></div>
+        <figure class="promo" data-promo-player>
+          <canvas width="1280" height="720" role="img" aria-label="30초 소개 영상: 어디가 약한지 모르겠다면, 진단 테스트에서 틀린 번호만 눌러 약한 곳과 공부 순서를 확인하고, 세 권의 교재를 손글씨 풀이와 유사문제로 공부해요."></canvas>
+          <div class="promo-bar" aria-hidden="true"><i data-promo="bar"></i></div>
+          <figcaption>
+            <button type="button" data-promo="toggle">❚❚ 일시정지</button>
+            <button type="button" data-promo="replay">↺ 처음부터</button>
+            <span>30초 소개 · 소리 없음</span>
+            <a href="media/anssem-advisor-ad-16x9.mp4" download>가로 영상 저장</a>
+            <a href="media/anssem-advisor-ad-9x16.mp4" download>세로 영상 저장</a>
+          </figcaption>
+        </figure>
+        <ol class="how">
+          <li><b>1</b><h3>진단</h3><p>권별 20문항을 인쇄해 풀고, 틀린 번호만 눌러요.</p></li>
+          <li><b>2</b><h3>분석</h3><p>약한 단원과 유형, 1→3단계 공부 순서를 받아요.</p></li>
+          <li><b>3</b><h3>배우기</h3><p>교재 문제를 손글씨 풀이로 한 단계씩 따라가요.</p></li>
+          <li><b>4</b><h3>다시 풀기</h3><p>숫자를 바꾼 유사문제 학습지로 확인해요.</p></li>
+        </ol>
+        <p class="about-note">교재 화면, 진단 테스트, 문제은행은 교재 열람 코드가 있어야 열려요.</p>
       </section>
       <section class="video-guide" aria-labelledby="video-title">
         <div class="video-copy">
@@ -136,5 +171,6 @@
   <script src="reader.js?v=16"></script>
   <script src="library.js?v=5"></script>
   <script src="guide.js?v=5"></script>
+  <script src="promo.js?v=1"></script>
 </body>
 </html>
