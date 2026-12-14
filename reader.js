@@ -14,7 +14,7 @@ document.head.append(style);
 const body=viewer.querySelector('.reader-body'),select=viewer.querySelector('select');
 const names={algebra:'생물의 수|사물의 개수와 양|다양한 계산|일의 양|금액 계산|농도|배수와 약수|수 찾기',geometry:'점, 선, 각|삼각형|사각형|원|닮음|평면도형 응용|겉넓이와 부피|쌓기나무|경우의 수|확률|수열|포함, 배제, 서랍',problem:'요일, 날짜, 나이|무게와 들이|비와 비율|속력|시간|규칙 찾기|대책|논리 추리'};
 // 문제은행 생성기가 있는 단원: 교재 화면의 「유사문제」도 같은 생성기를 쓴다. bank.js 의 bankUnits 와 같이 고친다.
-const bankUnits=new Set(['geometry1']);
+const bankUnits=new Set([...Array.from({length:8},(_,i)=>'algebra'+(i+1)),...[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>'geometry'+i),...[1,2,3,4,5,6,7,8].map(i=>'problem'+i)]);
 let sequence=0;
 const boardUnits=new Set([...Array.from({length:12},(_,i)=>'geometry'+(i+1)),...Array.from({length:8},(_,i)=>'problem'+(i+1))]);
 window.closeReader=()=>{sequence++;viewer.close();body.replaceChildren()};
@@ -59,13 +59,16 @@ window.openReader=async (book,unit)=>{
   if(extra.ok){const b=new Uint8Array(await extra.arrayBuffer());boards=await unzip(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))}
  }
  if(bankUnits.has(book+unit)){
-  const extra=await fetch('volumes/bank-'+book+unit+'.bin?v=1');
+  const extra=await fetch('volumes/bank-'+book+unit+'.bin?v=3');
   if(extra.ok){const b=new Uint8Array(await extra.arrayBuffer());boards+='\n;\n'+await unzip(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))}
  }
  if(run!==sequence)return;
  sessionStorage.setItem(keyName,secret);
  const frame=document.createElement('iframe');frame.title=chapters[unit-1];
- frame.srcdoc=html.replace(/src="(app|board)\.js(?:\?v=4|\?v=5|\?v=6)?"/g,'src="$1.js?v=10"').replace('src="extra-practice.js"','src="extra-practice.js?v=2"').replace('href="styles.css"','href="styles.css?v=10"').replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script>'+(book==='algebra'?'<style>#answer-form{display:none!important}</style>':'')+'<script src="fractions.js?v=4"></script><link rel="stylesheet" href="practice-sheet.css?v=2"><script src="emphasis.js"></script><script src="book-print.js"></script><script src="practice-sheet.js?v=2"></script>'+(book==='algebra'?'':'<script src="live-board.js?v=4"></script><script>'+boards.replaceAll('</','<\\/')+'</script>'));
+ const page=html.replace(/src="(app|board)\.js(?:\?v=4|\?v=5|\?v=6)?"/g,'src="$1.js?v=10"').replace('src="extra-practice.js"','src="extra-practice.js?v=2"').replace('href="styles.css"','href="styles.css?v=10"').replace('<head>',()=>'<head><base href="'+new URL('./',location.href).href+'"><script>window.BOOK_ID="'+book+'";window.BOOK_UNIT='+unit+';</script>'+(book==='algebra'?'<style>#answer-form{display:none!important}</style>':'')+'<script src="fractions.js?v=4"></script><link rel="stylesheet" href="practice-sheet.css?v=2"><script src="emphasis.js"></script><script src="book-print.js"></script><script src="practice-sheet.js?v=2"></script>'+(book==='algebra'?(boards?'<script>'+boards.replaceAll('</','<\\/')+'</script>':''):'<script src="live-board.js?v=4"></script><script>'+boards.replaceAll('</','<\\/')+'</script>'));
+ // 대수는 교재 앱이 다 읽힌 뒤에 유사문제를 생성기 문제로 바꾼다.
+ const end=page.lastIndexOf('</body>');
+ frame.srcdoc=book==='algebra'&&boards&&end>=0?page.slice(0,end)+'<script>window.GEOBANK&&window.GEOBANK.installAlgebra()</script>'+page.slice(end):page;
  body.replaceChildren(frame);
  document.querySelectorAll('.unit-button').forEach((button,i)=>button.setAttribute('aria-current',String(i+1===unit)));
  }catch(err){if(run===sequence)body.textContent=err.message}

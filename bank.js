@@ -4,17 +4,22 @@
 const $ = id => document.getElementById(id);
 const keyName = 'anssaem.books.reader.v2';
 const books = {
+  algebra: { label: '대수', units: '생물의 수|사물의 개수와 양|다양한 계산|일의 양|금액 계산|농도|배수와 약수|수 찾기'.split('|') },
   geometry: { label: '기하＋조합', units: '점, 선, 각|삼각형|사각형|원|닮음|평면도형 응용|겉넓이와 부피|쌓기나무|경우의 수|가짓수|최단·최장|집합·논리'.split('|') },
   problem: { label: '문제 해결력', units: '요일, 날짜, 나이|무게와 들이|비와 비율|속력|시간|규칙 찾기|수 나열|교점과 영역'.split('|') }
 };
 // 생성기가 준비된 단원
-const bankUnits = ['geometry1'];
+const bankUnits = [...Array.from({ length: 8 }, (_, i) => 'algebra' + (i + 1)), ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => 'geometry' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'problem' + i)];
 const levels = ['쉬움', '기준', '어려움'];
-const state = { book: 'geometry', questions: [], chosen: new Set(), open: new Set(['geometry1']), sheet: [], seed: 0 };
+const state = { book: 'algebra', questions: [], chosen: new Set(), open: new Set(['algebra1', 'geometry1']), sheet: [], seed: 0 };
 
 // 교재 글의 '˚'·'＋'는 인쇄 글꼴에 없어 같은 뜻의 글자로 바꿔 보여 준다.
 const tidy = s => String(s ?? '').replace(/\s*˚/g, '°').replace(/＋/g, '+').replace(/＝/g, '=').replace(/－/g, '-').replace(/　/g, ' ');
 const esc = s => tidy(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 글의 a/b 는 위아래 분수로, 줄바꿈은 그대로 보여 준다.
+const rich = s => esc(s).replace(/([+=−＋＝－])(?=[\d(□㉠-㉭])/g, '$1<wbr>').replace(/(?<![\d./])(\d+)\/(\d+)(?![\d/])/g, '<math><mfrac><mn>$1</mn><mn>$2</mn></mfrac></math>').replace(/\n/g, '<br>');
+const images = q => q.images || (q.image ? [q.image] : []);
+const pictures = (q, alt) => images(q).map(src => `<img alt="${alt}" src="${src}">`).join('');
 const node = (tag, className, html) => { const n = document.createElement(tag); if (className) n.className = className; if (html !== undefined) n.innerHTML = html; return n; };
 
 // ── 잠금 해제와 자료 읽기 ───────────────────────────────
@@ -36,15 +41,24 @@ async function load(secret) {
     return new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   };
   const all = [];
-  for (const unit of bankUnits) {
+  // 대수는 원문이 생성기 파일에 함께 들어 있고, 나머지는 교재 권에서 읽는다.
+  const loaded = await Promise.all(bankUnits.map(async unit => {
     const [, book, number] = /^([a-z]+)(\d+)$/.exec(unit);
-    const html = await open('volumes/' + unit + '.bin?v=5');
-    const source = /window\.GEO_SOURCE=(\[[\s\S]*?\])<\/script>/.exec(html);
-    if (!source) throw Error('교재 문항을 읽지 못했어요.');
+    const [code, html] = await Promise.all([open('volumes/bank-' + unit + '.bin?v=3'), book === 'algebra' ? '' : open('volumes/' + unit + '.bin?v=5')]);
+    return { unit, book, number: +number, code, html };
+  }));
+  for (const { unit, book, number, code, html } of loaded) {
     const script = document.createElement('script');
-    script.textContent = await open('volumes/bank-' + unit + '.bin?v=1');
+    script.textContent = code;
     document.head.append(script);
-    for (const q of JSON.parse(source[1])) all.push(Object.assign(q, { book, unitNumber: +number, key: unit + ':' + q.id }));
+    let list;
+    if (book === 'algebra') list = Object.values(window.GEOBANK.sources).filter(q => q.unit === number);
+    else {
+      const source = /window\.GEO_SOURCE=(\[[\s\S]*?\])<\/script>/.exec(html);
+      if (!source) throw Error('교재 문항을 읽지 못했어요.');
+      list = JSON.parse(source[1]);
+    }
+    for (const q of list) all.push(Object.assign(q, { book, unitNumber: number, key: unit + ':' + q.id }));
   }
   state.questions = all.filter(q => window.GEOBANK?.has(q.id));
 }
@@ -79,7 +93,7 @@ function renderBooks() {
   }));
 }
 
-const typeLabel = q => `${q.page}쪽 ${q.number}번`;
+const typeLabel = q => q.number ? `${q.page}쪽 ${q.number}번` : `${q.page}쪽`;
 
 function renderTree() {
   const word = $('type-search').value.trim();
@@ -110,7 +124,7 @@ function renderTree() {
       const rows = node('div', 'rows');
       for (const q of items) {
         const row = node('div', 'row' + (state.chosen.has(q.key) ? ' picked' : ''));
-        const pick = node('label', '', `<input type="checkbox"><span><strong>${esc(q.title)}</strong><small>${esc(typeLabel(q))} · ${esc(String(q.prompt).slice(0, 46))}…</small></span>`);
+        const pick = node('label', '', `<input type="checkbox"><span><strong>${esc(q.title)}</strong><small>${esc(typeLabel(q))} · ${esc(String(originalOf(q).prompt).replace(/\n/g, ' ').slice(0, 46))}…</small></span>`);
         const input = pick.querySelector('input');
         input.checked = state.chosen.has(q.key);
         input.onchange = () => { input.checked ? state.chosen.add(q.key) : state.chosen.delete(q.key); renderTree(); renderSummary(); };
@@ -127,13 +141,23 @@ function renderTree() {
 }
 $('type-search').oninput = renderTree;
 
+// 「교재 문제」의 지문과 그림. 대수에서 원문 그림이 있는 문항은 그림에 풀이 글·풀이용 표시나 지문이 섞여 있어
+// 교재의 수를 넣어 생성기가 다시 만든 것(교재 답과 같음을 검사함)을 쓴다. 지문만으로 답이 정해지지 않는 문항도 같다.
+function originalOf(q) {
+  const def = window.GEOBANK.types[q.id];
+  if (!def.sourceError && q.book !== 'problem' && !(q.book === 'algebra' && images(q).length)) return { prompt: q.prompt, pictures: pictures(q, '문제 그림') };
+  const made = window.GEOBANK.pack(q.id, def.original);
+  // 정답 칸이 비어 있는 교재 문항은 생성기가 구한 답을 싣는다.
+  return Object.assign({ prompt: made.prompt, svg: made.svg }, def.sourceError || !q.answer ? { answer: made.answer, solution: made.steps } : {});
+}
+
 function preview(q) {
   const level = $('opt-level').value === 'mix' ? 1 : +$('opt-level').value;
   const made = window.GEOBANK.make(q.id, level, 1);
   const dialog = node('dialog', 'preview');
   dialog.innerHTML = `<header><strong>${esc(q.title)}</strong><button type="button">닫기</button></header>
-    <h4>교재 문제</h4><p>${esc(q.prompt)}</p>${q.image ? `<img alt="교재 그림" src="${q.image}">` : ''}
-    <h4>유사문제 예 · ${levels[level]}</h4><p>${esc(made.prompt)}</p>${made.svg}`;
+    <h4>교재 문제</h4><p>${rich(originalOf(q).prompt)}</p>${originalOf(q).svg || originalOf(q).pictures || ''}
+    <h4>유사문제 예 · ${levels[level]}</h4><p>${rich(made.prompt)}</p>${made.svg}`;
   dialog.querySelector('button').onclick = () => dialog.close();
   dialog.onclose = () => dialog.remove();
   document.body.append(dialog);
@@ -169,7 +193,10 @@ function buildSheet() {
   chosenList().forEach((q, n) => {
     // 교재 문제의 풀이는 생성기에 교재의 수를 넣어 만든다(교재 풀이의 표는 글로 옮기면 뭉개진다).
     const def = window.GEOBANK.types[q.id];
-    if (o.original) sheet.push({ q, original: true, prompt: q.prompt, image: q.image, answer: q.answer, solution: def.build(def.original).steps, label: '교재' });
+    if (o.original) {
+      const own = originalOf(q);
+      sheet.push(Object.assign({ q, original: true, answer: q.answer, label: '교재', solution: def.build(def.original).steps }, own));
+    }
     const seen = new Set();
     if (o.level === 'mix') {
       const taken = [0, 0, 0];
@@ -185,7 +212,7 @@ function buildSheet() {
 }
 const similar = (q, m, level) => ({ q, prompt: m.prompt, svg: m.svg, answer: m.answer, solution: m.steps, label: levels[level] });
 
-const figureOf = item => item.svg ? item.svg : item.image ? `<img alt="문제 그림" src="${item.image}">` : '';
+const figureOf = item => item.svg || item.pictures || '';
 const head = (item, i) => `<header><b>${i + 1}</b><span>${item.q.unitNumber}단원 · ${esc(item.q.title)}</span><em>${item.original ? '교재 문제' : esc(item.label)}</em></header>`;
 
 function page(kind, number, children) {
@@ -226,7 +253,7 @@ function renderSheet() {
   const problems = $('problem-pages');
   problems.replaceChildren();
   for (let i = 0; i < state.sheet.length; i += 4) {
-    const cards = state.sheet.slice(i, i + 4).map((item, k) => node('article', 'item', `${head(item, i + k)}<p class="prompt">${esc(item.prompt)}</p><div class="figure">${figureOf(item)}</div><div class="answer-line">답</div>`));
+    const cards = state.sheet.slice(i, i + 4).map((item, k) => node('article', 'item', `${head(item, i + k)}<p class="prompt">${rich(item.prompt)}</p><div class="figure">${figureOf(item)}</div><div class="answer-line">답</div>`));
     problems.append(page('problems', i / 4 + 1, cards));
   }
 
@@ -235,17 +262,43 @@ function renderSheet() {
   const rows = [];
   for (let i = 0; i < state.sheet.length; i += 5) rows.push('<tr>' + Array.from({ length: 5 }, (_, k) => {
     const item = state.sheet[i + k];
-    return item ? `<th>${i + k + 1}</th><td>${esc(item.answer)}</td>` : '<th></th><td></td>';
+    return item ? `<th>${i + k + 1}</th><td>${rich(item.answer)}</td>` : '<th></th><td></td>';
   }).join('') + '</tr>');
-  const key = node('section', 'paper key');
-  key.innerHTML = `<div class="paper-top"><span>안쌤 경시사고력 · ${esc($('sheet-title').textContent)}</span><span>빠른 정답</span></div><table>${rows.join('')}</table>`;
-  answers.append(key);
-  const cards = state.sheet.map((item, i) => node('article', 'item solution', `${head(item, i)}<p class="answer">답 <b>${esc(item.answer)}</b></p>${item.solution.map(s => `<p>${esc(s)}</p>`).join('')}`));
+  const cards = state.sheet.map((item, i) => node('article', 'item solution', `${head(item, i)}<p class="answer">답 <b>${rich(item.answer)}</b></p>${item.solution.map(s => `<p>${rich(window.GEOBANK.stepText(s))}</p>`).join('')}`));
   // 높이를 재려면 잠깐 보여야 한다.
   const hidden = answers.hidden;
   answers.hidden = false;
+  // 빠른 정답도 길면 다음 쪽으로 넘긴다.
+  const keyPage = () => {
+    const key = node('section', 'paper key');
+    key.innerHTML = `<div class="paper-top"><span>안쌤 경시사고력 · ${esc($('sheet-title').textContent)}</span><span>빠른 정답</span></div><table></table>`;
+    answers.append(key);
+    return key;
+  };
+  let key = keyPage();
+  for (const row of rows) {
+    const table = key.querySelector('table');
+    table.insertAdjacentHTML('beforeend', row);
+    if (table.rows.length > 1 && key.scrollHeight > key.clientHeight + 2) {
+      const last = table.rows[table.rows.length - 1];
+      key = keyPage();
+      key.querySelector('table').append(last);
+    }
+  }
   paginate(answers, 'solutions', cards);
   answers.hidden = hidden;
+  fitMath();
+}
+
+// 한 줄이 칸보다 긴 식은 글자를 줄여 넣는다.
+function fitMath() {
+  const problems = $('problem-pages'), hidden = problems.hidden;
+  problems.hidden = false;
+  for (const math of problems.querySelectorAll('.figure .bank-html math')) {
+    const room = math.closest('.figure').getBoundingClientRect().width, width = math.getBoundingClientRect().width;
+    if (width > room) math.style.fontSize = (1.1 * room / width * .97).toFixed(3) + 'em';
+  }
+  problems.hidden = hidden;
 }
 
 function showTab(answer) {
