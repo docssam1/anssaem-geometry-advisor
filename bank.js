@@ -5,8 +5,8 @@ const $ = id => document.getElementById(id);
 const keyName = 'anssaem.books.reader.v2';
 const books = {
   algebra: { label: '대수', units: '생물의 수|사물의 개수와 양|다양한 계산|일의 양|금액 계산|농도|배수와 약수|수 찾기'.split('|') },
-  geometry: { label: '기하＋조합', units: '점, 선, 각|삼각형|사각형|원|닮음|평면도형 응용|겉넓이와 부피|쌓기나무|경우의 수|가짓수|최단·최장|집합·논리'.split('|') },
-  problem: { label: '문제 해결력', units: '요일, 날짜, 나이|무게와 들이|비와 비율|속력|시간|규칙 찾기|수 나열|교점과 영역'.split('|') }
+  geometry: { label: '기하＋조합', units: '점, 선, 각|삼각형|사각형|원|닮음|평면도형 응용|겉넓이와 부피|쌓기나무|경우의 수|확률|수열|포함, 배제, 서랍'.split('|') },
+  problem: { label: '문제 해결력', units: '요일, 날짜, 나이|무게와 들이|비와 비율|속력|시간|규칙 찾기|대책|논리 추리'.split('|') }
 };
 // 생성기가 준비된 단원
 const bankUnits = [...Array.from({ length: 8 }, (_, i) => 'algebra' + (i + 1)), ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => 'geometry' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'problem' + i)];

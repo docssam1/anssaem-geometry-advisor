@@ -1,0 +1,86 @@
+/* 진단 테스트 화면. 종이(A4) 모양은 bank.css 를 그대로 쓴다. */
+.pick-step{max-width:1080px;margin:20px auto;padding:0 16px 60px}
+.pick-step .step-head{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px;padding:18px 22px;background:#fff;border:1px solid var(--line)}
+.pick-step .step-head h2{margin:4px 0 0;font-size:22px}
+.pick-step .step-head p{margin:0;color:var(--muted)}
+.test-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.test-card{display:grid;align-content:start;gap:8px;min-height:170px;padding:18px;border:1.5px solid var(--line);border-radius:14px;text-align:left}
+.test-card b{font-size:21px;letter-spacing:-.04em}
+.test-card span{font-weight:800;color:var(--pink)}
+.test-card small{color:var(--muted);font-weight:400;line-height:1.6;word-break:keep-all}
+.test-card[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset;background:#fffaf7}
+.pick-options{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding:18px 22px;background:#fff;border:1px solid var(--line)}
+.pick-options label{display:flex;align-items:center;gap:8px;font-weight:700}
+.pick-options input[type=text],.pick-options input[type=date]{height:44px;border:1.5px solid #d9d2cc;border-radius:12px;padding:0 12px;font:inherit}
+.pick-options .switch{justify-content:flex-start}
+.pick-options #make{margin-left:auto;min-width:200px;min-height:46px;border-radius:12px}
+#pick-message{width:100%;margin:0;color:var(--muted)}
+
+.run-step .toolbar .tabs{display:flex;flex-wrap:wrap}
+.view{padding:16px 16px 60px}
+.view-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-bottom:14px}
+.view-actions label{display:flex;align-items:center;gap:8px;font-weight:700}
+.part{width:210mm;max-width:100%;margin:28px auto 12px;font-size:18px}
+
+.check{max-width:860px;margin:0 auto;padding:22px;background:#fff;border:1px solid var(--line)}
+.check h2{margin:0;font-size:22px}
+.check p{margin:4px 0 16px;color:var(--muted)}
+.check-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.mark{position:relative;display:grid;justify-items:center;gap:2px;min-height:92px;padding:12px 6px;border:1.5px solid var(--line);border-radius:14px}
+.mark b{font-size:26px;line-height:1.1}
+.mark small{color:var(--muted);font-weight:500;font-size:12px;line-height:1.35;word-break:keep-all}
+.mark i{position:absolute;top:6px;right:10px;font-style:normal;font-size:18px;color:#d22d4f}
+.mark.wrong{border-color:#d22d4f;background:#fdeef1}
+.mark.wrong b{color:#d22d4f}
+.check-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.check-foot strong{margin-right:auto;font-size:17px}
+
+/* 분석지: A4 한 쪽. */
+.paper.report{font-size:9.5pt;line-height:1.45}
+.report-head{display:flex;justify-content:space-between;align-items:center;gap:8mm;margin:5mm 0 2mm}
+.report-head h2{margin:0;font-size:18pt}
+.report-head p{margin:2mm 0 0}
+.report-head u{display:inline-block;min-width:26mm;text-underline-offset:3px}
+.score{display:flex;align-items:baseline;gap:2mm;border:1.5px solid #111;border-radius:3mm;padding:2mm 5mm;white-space:nowrap}
+.score b{font-size:28pt;line-height:1.1}
+.report h3{margin:4mm 0 1.5mm;font-size:11.5pt;border-bottom:1.5px solid #111;padding-bottom:1mm}
+.report h3 small{font-size:8.5pt;font-weight:400;color:#555;margin-left:2mm}
+.report table{width:100%;border-collapse:collapse}
+.bars th{width:52mm;text-align:left;font-weight:400;padding:.8mm 0}
+.bars td{padding:.8mm 1.5mm}
+.bars .num{width:14mm;text-align:right;white-space:nowrap}
+.bars .track{background:linear-gradient(#e8e8e8,#e8e8e8) no-repeat center/calc(100% - 3mm) 3mm}
+.bars .track span{display:block;height:3mm;background:#333;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bars .track{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bars .verdict{width:19mm;text-align:center;font-weight:700;white-space:nowrap}
+.weak th,.weak td{border:1px solid #999;padding:.6mm 1.5mm;text-align:center}
+.weak th{font-weight:700}
+.weak td.type{text-align:left}
+.weak-two{display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-items:start}
+.weak-two .weak{font-size:8.5pt}
+.weak-two th,.weak-two td{padding:.6mm .8mm}
+.weak-two td:not(.type){white-space:nowrap}
+.report .note,.report .none{margin:0 0 1mm}
+
+/* 「표 ⇒ 표」는 반쪽 칸에서 화살표만 남으므로 위아래로 놓는다. */
+.paper .bank-html>div:has(>table+span+table){flex-direction:column;gap:1mm!important}
+.paper .bank-html>div>table+span{transform:rotate(90deg);line-height:1}
+
+@media(max-width:900px){
+  .test-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .check-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pick-options #make{margin-left:0;width:100%}
+}
+@media(max-width:600px){.pick-step .step-head{flex-direction:column;align-items:flex-start}.run-step .toolbar{position:static;padding:10px 12px}}
+@media(max-width:480px){.check-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.check{padding:14px}}
+
+@media print{
+  .pick-step,.view-actions,.check,.part{display:none!important}
+  .view{padding:0}
+  body[data-print] .view,body[data-print] .paper-area{display:none!important}
+  body[data-print=test] #view-test,body[data-print=test] #test-pages{display:block!important}
+  body[data-print=answers] #view-answers,body[data-print=answers] #test-answers{display:block!important}
+  body[data-print=report] #view-report,body[data-print=report] #report-pages{display:block!important}
+  body[data-print=similar] #view-report,body[data-print=similar] #report-pages,body[data-print=similar] #similar-pages{display:block!important}
+  body[data-print=similar-answers] #view-report,body[data-print=similar-answers] #similar-answers{display:block!important}
+}

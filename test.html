@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdfb">
+  <title>안쌤 경시사고력 진단 테스트</title>
+  <link rel="icon" href="info_logo.png" type="image/png">
+  <link rel="stylesheet" href="bank.css?v=3">
+  <link rel="stylesheet" href="select.css?v=1">
+  <link rel="stylesheet" href="test.css?v=1">
+</head>
+<body>
+  <header class="bank-top">
+    <a class="back" href="index.html">← 교재 홈</a>
+    <div class="brand"><span>안쌤 경시사고력</span><h1>진단 테스트</h1></div>
+    <ol class="flow" aria-label="진단 순서">
+      <li class="on" id="flow1"><b>1</b>시험 고르기</li>
+      <li id="flow2"><b>2</b>시험 · 분석</li>
+    </ol>
+  </header>
+
+  <section class="gate" id="gate">
+    <form id="gate-form">
+      <h2>진단 테스트 열기</h2>
+      <p id="gate-message">교재 열람 코드를 입력해 주세요.</p>
+      <label for="gate-code">교재 열람 코드</label>
+      <input id="gate-code" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required>
+      <button type="submit">진단 테스트 열기</button>
+    </form>
+  </section>
+
+  <main class="pick-step" id="pick-step" hidden>
+    <header class="step-head">
+      <div><span class="kicker">STEP 1</span><h2>어떤 시험을 볼까요?</h2></div>
+      <p>권마다 대표 유형 20문항입니다. 종이로 푼 뒤 틀린 번호만 누르면 분석지와 유사문제가 나옵니다.</p>
+    </header>
+    <div class="test-list" role="group" aria-label="시험 고르기" id="test-list"></div>
+    <div class="pick-options">
+      <label>회차 <select id="opt-round"><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option></select></label>
+      <label>학생 이름 <input id="opt-name" type="text" maxlength="20" autocomplete="off"></label>
+      <label>응시일 <input id="opt-date" type="date"></label>
+      <label class="switch">이름 워터마크 <input id="opt-mark" type="checkbox" checked></label>
+      <button type="button" class="primary" id="make">시험지 만들기 →</button>
+      <p id="pick-message" role="status"></p>
+    </div>
+  </main>
+
+  <section class="run-step" id="run-step" hidden>
+    <div class="toolbar">
+      <button type="button" id="back">← 시험 다시 고르기</button>
+      <strong id="run-title"></strong>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-test" aria-selected="true">시험지</button>
+        <button type="button" role="tab" id="tab-answers" aria-selected="false">정답·풀이</button>
+        <button type="button" role="tab" id="tab-check" aria-selected="false">오답 체크</button>
+        <button type="button" role="tab" id="tab-report" aria-selected="false">분석지·유사문제</button>
+      </div>
+    </div>
+
+    <div class="view" id="view-test">
+      <div class="view-actions"><button type="button" class="primary" data-print-target="test">시험지 인쇄</button></div>
+      <div class="paper-area" id="test-pages"></div>
+    </div>
+    <div class="view" id="view-answers" hidden>
+      <div class="view-actions"><button type="button" class="primary" data-print-target="answers">정답·풀이 인쇄</button></div>
+      <div class="paper-area" id="test-answers"></div>
+    </div>
+    <div class="view" id="view-check" hidden>
+      <section class="check">
+        <h2>틀린 번호만 누르세요</h2>
+        <p>누르지 않은 번호는 맞은 것으로 셉니다. 다시 누르면 취소됩니다.</p>
+        <div class="check-grid" id="check-grid"></div>
+        <div class="check-foot">
+          <strong id="check-sum" role="status"></strong>
+          <button type="button" id="clear-marks">모두 지우기</button>
+          <button type="button" class="primary" id="to-report">분석지 만들기 →</button>
+        </div>
+      </section>
+    </div>
+    <div class="view" id="view-report" hidden>
+      <div class="view-actions">
+        <label>틀린 문항마다 유사문제 <select id="opt-similar"><option value="2">2개</option><option value="3" selected>3개</option><option value="5">5개</option></select></label>
+        <button type="button" class="primary" data-print-target="report">분석지 인쇄</button>
+        <button type="button" data-print-target="similar" id="print-similar">분석지 + 유사문제 인쇄</button>
+        <button type="button" data-print-target="similar-answers" id="print-similar-answers">유사문제 정답·풀이 인쇄</button>
+      </div>
+      <div class="paper-area" id="report-pages"></div>
+      <h3 class="part" id="similar-title">오답 유사문제</h3>
+      <div class="paper-area" id="similar-pages"></div>
+      <div class="paper-area" id="similar-answers"></div>
+    </div>
+  </section>
+
+  <script src="test.js?v=1"></script>
+</body>
+</html>

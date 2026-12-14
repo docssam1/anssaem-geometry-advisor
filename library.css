@@ -16,3 +16,5 @@ main{max-width:1320px;margin:auto;padding:0 clamp(18px,4vw,58px)}.library-title{
 @media(max-width:650px){.book-card{min-width:0}.book-card-copy{min-width:0}.book-card-bottom{min-width:0}.chapter-count{min-width:0}.open-book{flex:none;white-space:nowrap}}
 
 .site-header .header-note{margin-left:auto}.bank-link{margin-left:14px;border:1px solid #191716;padding:7px 14px;color:#191716;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}.bank-link:hover{background:#191716;color:#fff}
+/* 좁은 화면: 머리글에 버튼 두 개(진단 테스트·문제은행)가 다 들어가게 한다. */
+@media(max-width:650px){.site-header .header-note{display:none}.site-header .site-brand{margin-right:auto;min-width:0}.site-brand img{width:clamp(120px,40vw,235px)}.bank-link{margin-left:6px;padding:6px 9px;font-size:12px}}
