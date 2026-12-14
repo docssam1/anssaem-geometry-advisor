@@ -56,7 +56,7 @@ button.primary,#make,#gate button{background:var(--ink);border-color:var(--ink);
 input[type=checkbox]{width:16px;height:16px;accent-color:var(--ink)}
 .compose{padding:20px;display:flex;flex-direction:column;gap:12px}
 .compose .line{display:block}
-.compose select{margin:0 3px;padding:4px 6px;border:1px solid var(--line);background:#fff}
+.compose .line select{--sel-accent:var(--ink);--sel-soft:#f3efec;min-height:36px;min-width:64px;margin:3px 4px;padding-top:4px;padding-bottom:4px;padding-left:12px;vertical-align:middle}
 .metrics{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
 .metrics div{padding:10px 0}
 .metrics span{display:block;color:var(--muted);font-size:12px}
