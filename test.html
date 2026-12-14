@@ -8,7 +8,7 @@
   <link rel="icon" href="info_logo.png" type="image/png">
   <link rel="stylesheet" href="bank.css?v=3">
   <link rel="stylesheet" href="select.css?v=1">
-  <link rel="stylesheet" href="test.css?v=1">
+  <link rel="stylesheet" href="test.css?v=2">
 </head>
 <body>
   <header class="bank-top">
@@ -58,12 +58,14 @@
       </div>
     </div>
 
+    <p class="pdf-hint">파일로 저장하려면 인쇄 창의 대상(프린터)에서 「PDF로 저장」을 고르세요. 아이패드·아이폰은 인쇄 창의 미리보기를 두 손가락으로 벌린 뒤 공유 → 「파일에 저장」입니다.</p>
+
     <div class="view" id="view-test">
-      <div class="view-actions"><button type="button" class="primary" data-print-target="test">시험지 인쇄</button></div>
+      <div class="view-actions"><button type="button" class="primary" data-print-target="test">시험지 PDF 저장 · 인쇄</button></div>
       <div class="paper-area" id="test-pages"></div>
     </div>
     <div class="view" id="view-answers" hidden>
-      <div class="view-actions"><button type="button" class="primary" data-print-target="answers">정답·풀이 인쇄</button></div>
+      <div class="view-actions"><button type="button" class="primary" data-print-target="answers">정답·풀이 PDF 저장 · 인쇄</button></div>
       <div class="paper-area" id="test-answers"></div>
     </div>
     <div class="view" id="view-check" hidden>
@@ -81,9 +83,9 @@
     <div class="view" id="view-report" hidden>
       <div class="view-actions">
         <label>틀린 문항마다 유사문제 <select id="opt-similar"><option value="2">2개</option><option value="3" selected>3개</option><option value="5">5개</option></select></label>
-        <button type="button" class="primary" data-print-target="report">분석지 인쇄</button>
-        <button type="button" data-print-target="similar" id="print-similar">분석지 + 유사문제 인쇄</button>
-        <button type="button" data-print-target="similar-answers" id="print-similar-answers">유사문제 정답·풀이 인쇄</button>
+        <button type="button" class="primary" data-print-target="report">분석지 PDF 저장 · 인쇄</button>
+        <button type="button" data-print-target="similar" id="print-similar">분석지 + 유사문제 PDF</button>
+        <button type="button" data-print-target="similar-answers" id="print-similar-answers">유사문제 정답·풀이 PDF</button>
       </div>
       <div class="paper-area" id="report-pages"></div>
       <h3 class="part" id="similar-title">오답 유사문제</h3>
@@ -92,6 +94,6 @@
     </div>
   </section>
 
-  <script src="test.js?v=1"></script>
+  <script src="test.js?v=2"></script>
 </body>
 </html>

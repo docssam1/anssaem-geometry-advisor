@@ -37,7 +37,7 @@ const TESTS = {
     ]
   },
   combi: {
-    label: '경우의 수',
+    label: '조합',
     units: { 9: '경우의 수', 10: '확률', 11: '수열', 12: '포함과 배제, 서랍 원리' },
     items: [
       ['u9-p102-1', 0, '합이 일정한 경우'], ['u9-p103-1', 0, '조건에 맞는 수 만들기'], ['u9-p104-1', 1, '물건 나누기'], ['u9-p105-1', 1, '계단 오르기'], ['u9-p108-1', 1, '길 찾기'],
@@ -345,12 +345,17 @@ for (const id of ['test', 'answers', 'check', 'report']) $('tab-' + id).onclick 
 $('to-report').onclick = () => show('report');
 $('clear-marks').onclick = () => { state.wrong.clear(); saveWrong(); renderCheck(); };
 $('opt-similar').onchange = () => renderReport();
+// 브라우저는 「PDF로 저장」할 때 문서 제목을 파일 이름으로 쓴다.
+const printNames = { test: '시험지', answers: '정답풀이', report: '분석지', similar: '분석지_유사문제', 'similar-answers': '유사문제_정답풀이' };
+const pageTitle = document.title;
+const fileName = target => ['안쌤', TESTS[state.test].label, `진단${state.round}회`, studentName(), printNames[target]].filter(Boolean).join('_').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '');
 for (const button of document.querySelectorAll('[data-print-target]')) button.onclick = async () => {
   document.body.dataset.print = button.dataset.printTarget;
   await document.fonts.ready;
+  document.title = fileName(button.dataset.printTarget);
   window.print();
 };
-addEventListener('afterprint', () => delete document.body.dataset.print);
+addEventListener('afterprint', () => { delete document.body.dataset.print; document.title = pageTitle; });
 
 const today = new Date();
 $('opt-date').value = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
