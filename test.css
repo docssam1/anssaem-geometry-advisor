@@ -54,18 +54,29 @@
 .bars .track span{display:block;height:3mm;background:#333;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .bars .track{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .bars .verdict{width:19mm;text-align:center;font-weight:700;white-space:nowrap}
-.weak th,.weak td{border:1px solid #999;padding:.6mm 1.5mm;text-align:center}
-.weak th{font-weight:700}
-.weak td.type{text-align:left}
-.weak-two{display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-items:start}
-.weak-two .weak{font-size:8.5pt}
-.weak-two th,.weak-two td{padding:.6mm .8mm}
-.weak-two td:not(.type){white-space:nowrap}
-.report .note,.report .none{margin:0 0 1mm}
-
-/* 「표 ⇒ 표」는 반쪽 칸에서 화살표만 남으므로 위아래로 놓는다. */
-.paper .bank-html>div:has(>table+span+table){flex-direction:column;gap:1mm!important}
-.paper .bank-html>div>table+span{transform:rotate(90deg);line-height:1}
+.report .note{margin:0 0 1.2mm}
+.report .headline{margin:1mm 0 2mm;font-size:11.5pt}
+.weakunits{margin-bottom:2.5mm}
+.weakunits th,.weakunits td,.steps th,.steps td{border:1px solid #999;padding:.9mm 1.5mm;text-align:center;vertical-align:middle;word-break:keep-all}
+.weakunits th{font-weight:700}
+.weakunits tr>th:first-child{width:40mm}
+.weakunits td.num{width:15mm;white-space:nowrap}
+.weakunits td.type{text-align:left}
+.report small{font-size:7.5pt;color:#555;white-space:nowrap}
+.report .first{margin:3mm 0 1mm;padding:2mm 3mm;border:1.5px solid #111;border-radius:2mm;font-size:10.5pt}
+.report .caveat{margin:0;font-size:8pt;color:#555}
+/* 학습 계획 */
+.report .how{font-size:9pt}
+.steps{margin-top:2mm;font-size:8.8pt;line-height:1.4}
+.steps th{font-weight:700}
+.steps .num{white-space:nowrap}
+.steps td.type{text-align:left}
+.steps td.type:nth-child(2){width:45mm}
+.steps td.type:nth-child(4){width:40mm}
+.steps td.type b{display:block}
+.steps td.type small{display:block;white-space:normal}
+.steps .stage th{text-align:left;background:#ececec;font-size:9.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.steps .stage small{margin-left:3mm;font-weight:400;white-space:normal}
 
 @media(max-width:900px){
   .test-list{grid-template-columns:repeat(2,minmax(0,1fr))}
