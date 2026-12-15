@@ -46,7 +46,7 @@ function picture(ctx, key, cx, cy, w, { angle = 0, alpha = 1, shadow = false, ra
 const hop = (t, phase = 0) => Math.abs(Math.sin(t * 4 + phase));
 function background(ctx, W, H, color, grid, step) {
   ctx.fillStyle = color; ctx.fillRect(0, 0, W, H);
-  if (!grid) return;
+  if (!grid || !(step >= 1)) return;
   ctx.strokeStyle = grid; ctx.lineWidth = 1.5; ctx.beginPath();
   for (let x = 0; x <= W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
   for (let y = 0; y <= H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
@@ -302,6 +302,7 @@ function ending(ctx, t, W, H, u, tall) {
 // ── 장면 잇기 ────────────────────────────
 const SCENES = [[0, hook], [4.4, books], [9.4, board], [14.4, similar], [18.8, diagnose], [25.6, ending]];
 function draw(ctx, t, W, H) {
+  if (!(W > 0 && H > 0)) return; // 숨겨진 화면(폭 0)에서는 그리지 않는다
   t = clamp(t, 0, DURATION - 1e-3);
   const u = Math.min(W, H) / 1080, tall = H > W;
   let i = SCENES.length - 1;
@@ -347,6 +348,7 @@ function player(figure) {
     const tall = figure.clientWidth < 560, ratio = Math.min(2, devicePixelRatio || 1);
     figure.classList.toggle('tall', tall);
     const w = canvas.clientWidth || figure.clientWidth, h = w * (tall ? 16 / 9 : 9 / 16);
+    if (!(w > 0)) return; // 첫 화면이 숨겨져 폭이 0이면 건드리지 않는다
     canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
     paint();
   }
