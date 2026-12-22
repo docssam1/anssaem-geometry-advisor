@@ -271,23 +271,64 @@
     return { w: W, h: H, steps: steps };
   }
 
-  /* ---------- 화면: 새 창 없이 문제 카드 안에서 그린다 ---------- */
-  var CSS = '.study-grid.lb-grid{grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:18px;align-items:start}'
-    + '.question-card.lb-card{display:block!important;aspect-ratio:auto!important;width:100%!important;min-height:0!important;overflow:visible!important}'
-    + '.question-card.lb-card>:not(.lb-sheet){display:none!important}'
-    + '.lb-sheet{width:100%;justify-self:stretch;background:#fff;padding:6px 10px 14px}.lb-sheet svg{display:block;width:100%;height:auto;margin:0 auto}.lb-sheet .lb-paper svg{max-width:' + PAPER + 'px;margin-top:6px}'
-    + '.question-column.lb-col .image-tools{display:none!important}'
-    + '.board-column.lb-on>:not(.lb-panel):not(#related){display:none!important}'
-    + '.lb-panel{position:sticky;top:10px;background:#fff;border:1px solid #d5deef;border-radius:14px;padding:14px 16px;color:' + INK + '}'
-    + '.lb-panel button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid #c6d1e8;background:#fff;color:' + INK + '}.lb-panel button:disabled{opacity:.4;cursor:default}'
-    + '.lb-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.lb-head b{color:' + BLUE + '}.lb-head span{font-size:13px;color:#667;margin-right:auto;font-variant-numeric:tabular-nums}.lb-panel .lb-head button{min-height:34px;font-size:13px}'
-    + '.lb-list{margin:0 0 12px;padding:0;list-style:none;counter-reset:lb;max-height:46vh;overflow:auto}.lb-list li{counter-increment:lb;position:relative;padding:6px 6px 6px 30px;border-radius:8px;line-height:1.6;word-break:keep-all;font-size:16px}'
-    + '.lb-list li::before{content:counter(lb) ".";position:absolute;left:6px;font-weight:800;color:' + BLUE + '}.lb-list li[aria-current]{background:#eef4ff}'
-    + '.lb-now{display:none}.lb-bar{display:flex;gap:6px;flex-wrap:wrap}.lb-panel .lb-bar .main{flex:1;min-width:104px;background:' + BLUE + ';border-color:' + BLUE + ';color:#fff}'
-    + '.lb-nib{position:fixed;z-index:50;width:30px;height:30px;pointer-events:none;margin:-28px 0 0 -2px;filter:drop-shadow(0 3px 3px #0004)}.lb-nib[hidden]{display:none}'
-    + '@media(max-width:1000px){.study-grid.lb-grid{grid-template-columns:minmax(0,1fr)}.lb-panel{position:static;margin-bottom:150px}'
-    + '.lb-list{max-height:none}.lb-dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #c6d1e8;box-shadow:0 -6px 18px #1b2a5a1c;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}'
-    + '.lb-now{display:block;margin:0 0 8px;text-align:center;font-size:15px;line-height:1.5;word-break:keep-all;max-height:4.6em;overflow:auto}.lb-bar{justify-content:center;flex-wrap:nowrap}.lb-bar button{white-space:nowrap}.lb-panel .lb-bar .main{flex:0 1 120px;min-width:84px}.lb-panel .lb-bar button{padding:0 9px;font-size:13px}}';
+  /* 도형은 항상 전체가 보이도록 고정한다. 손글씨와 단계 설명만 각각 스크롤한다. */
+  var CSS = `
+    html:has(dialog.lb-panel[open]){overflow:hidden}
+    dialog.lb-panel[open]{
+      position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;
+      display:grid;grid-template-columns:minmax(0,1.35fr) minmax(296px,1fr);
+      grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"head head" "sheet prompt" "sheet list" "sheet dock";
+      background:#f5f8fc;color:#142b48;overflow:hidden;word-break:keep-all;
+    }
+    .lb-panel button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px;padding:0 10px;border-radius:9px;border:1px solid #c6d1e8;background:#fff;color:inherit;white-space:nowrap}
+    .lb-panel button:disabled{opacity:.48;cursor:default}
+    .lb-panel button:focus-visible{outline:2px solid #2158b8;outline-offset:1px}
+    .lb-head{grid-area:head;display:flex;align-items:center;gap:8px;padding:5px 12px;border-bottom:1px solid #d5deef;background:white}
+    .lb-head b{color:#2158b8;font-size:16px}
+    .lb-head span{font-size:14px;color:#52647b;margin-right:auto;font-variant-numeric:tabular-nums}
+    .lb-tools{position:relative}
+    .lb-tools summary{display:grid;min-height:44px;align-items:center;padding:0 8px;font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+    .lb-tools summary::-webkit-details-marker{display:none}
+    .lb-tools div{position:absolute;right:0;z-index:3;display:flex;gap:6px;background:#fff;border:1px solid #d5deef;border-radius:12px;padding:8px;box-shadow:0 5px 20px #1b2a5a18}
+    .lb-sheet{grid-area:sheet;display:grid;grid-template-rows:minmax(0,1fr);min-height:0;min-width:0;background:#fff;border-right:1px solid #d5deef}
+    .lb-sheet:has(.lb-figure:not(:empty)):has(.lb-paper:not(:empty)){grid-template-rows:minmax(0,1.7fr) minmax(0,1fr)}
+    .lb-figure:empty,.lb-paper:empty,.lb-prompt:empty{display:none}
+    .lb-figure{min-height:0;min-width:0;padding:6px}
+    .lb-figure>svg{display:block;margin:0 auto;width:100%;height:100%;max-width:none!important}
+    .lb-paper{overflow:auto;overscroll-behavior:contain;border-top:1px solid #edf1f7}
+    .lb-paper>svg{display:block;width:100%;height:auto;margin:auto;max-width:660px}
+    .lb-prompt{grid-area:prompt;margin:0;padding:12px 16px;font-weight:700;line-height:1.6;font-size:16px;overflow:auto;max-height:28vh;background:#fff;border-bottom:1px solid #d5deef}
+    .lb-prompt .geo-given{color:inherit;background:linear-gradient(transparent 67%,#ffe79a 67%)}
+    .lb-prompt .geo-goal{background:none;color:#2158b8;text-decoration:underline;text-underline-offset:3px}
+    .lb-list{grid-area:list;margin:0;padding:12px;list-style:none;counter-reset:lb;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+    .lb-list li{counter-increment:lb;position:relative;padding:9px 8px 9px 34px;border-radius:8px;line-height:1.6;font-size:16px}
+    .lb-list li::before{content:counter(lb) ".";position:absolute;left:8px;font-weight:800;color:#2158b8}
+    .lb-list li[aria-current]{background:#e3eeff}
+    .lb-dock{grid-area:dock;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d5deef}
+    .lb-panel .lb-dock button{padding:0 4px}
+    .lb-panel [data-a=next]{background:#2158b8;border-color:#2158b8;color:#fff}
+    .lb-nib{position:fixed;z-index:2;width:30px;height:30px;pointer-events:none;margin:-28px 0 0 -2px;filter:drop-shadow(0 3px 3px #0004)}
+    .lb-nib[hidden]{display:none}
+    @media(max-width:700px) and (orientation:portrait){
+      dialog.lb-panel[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) 20vh auto;grid-template-areas:"head" "prompt" "sheet" "list" "dock"}
+      .lb-prompt{font-size:15px;max-height:19vh;padding:8px 12px;line-height:1.45}
+      .lb-sheet{border:0}
+      .lb-list{border-top:1px solid #d5deef;padding:6px}
+      .lb-head{gap:4px;padding:4px 8px}
+    }
+    @media(max-height:450px){
+      .lb-head{padding:2px 10px}
+      .lb-prompt{font-size:14px;line-height:1.4;padding:6px 10px}
+      .lb-list{padding:4px 6px}
+      .lb-list li{font-size:14px;padding:5px 6px 5px 28px;line-height:1.5}
+      .lb-dock{padding:5px 7px calc(5px + env(safe-area-inset-bottom))}
+      .lb-figure{padding:3px}
+      .lb-paper>svg{max-width:420px}
+    }
+    @media(max-height:300px){
+      .lb-prompt{font-size:13px;line-height:1.35;max-height:31vh;padding:4px 10px}
+    }
+  `;
 
   var el = null, st = null;
   function halt() { if (!st || !el) return; cancelAnimationFrame(st.raf); clearTimeout(st.wait); st.raf = 0; st.wait = 0; el.nib.setAttribute('hidden', ''); }
@@ -295,36 +336,56 @@
     if (!el) return;
     halt();
     document.removeEventListener('keydown', onKey);
-    el.sheet.remove(); el.panel.remove(); el.nib.remove();
-    el.card.classList.remove('lb-card'); el.board.classList.remove('lb-on');
-    if (el.column) el.column.classList.remove('lb-col');
-    if (el.grid) el.grid.classList.remove('lb-grid');
+    root.removeEventListener('resize', adjust);
+    el.panel.close(); el.panel.remove();
     el = null; st = null;
   }
   function mount() {
     if (!document.getElementById('lb-style')) { var style = document.createElement('style'); style.id = 'lb-style'; style.textContent = CSS; document.head.append(style); }
-    var card = document.querySelector('.question-card'), board = document.querySelector('.board-column');
-    if (!card || !board) return false;
-    var sheet = document.createElement('div'); sheet.className = 'lb-sheet'; sheet.innerHTML = '<div class="lb-figure"></div><div class="lb-paper"></div>';
-    var panel = document.createElement('section'); panel.className = 'lb-panel'; panel.setAttribute('aria-label', '실시간 풀이');
-    panel.innerHTML = '<div class="lb-head"><b>풀이</b><span></span><button type="button" data-a="close">풀이 닫기</button></div><ol class="lb-list" aria-live="polite"></ol>'
-      + '<div class="lb-dock"><p class="lb-now" aria-hidden="true"></p><div class="lb-bar"><button type="button" data-a="restart">처음부터</button><button type="button" data-a="prev">이전 단계</button><button type="button" class="main" data-a="play">멈추기</button><button type="button" data-a="next">다음 단계</button><button type="button" data-a="speed">1배속</button></div></div>';
+    var panel = document.createElement('dialog');
+    panel.className = 'lb-panel'; panel.setAttribute('aria-label', '실시간 풀이');
+    panel.innerHTML = `
+      <div class="lb-head"><b>풀이</b><span></span>
+        <details class="lb-tools"><summary>재생 설정</summary>
+          <div><button type="button" data-a="restart">처음부터</button><button type="button" data-a="speed" aria-label="재생 속도 변경">1배속</button></div>
+        </details>
+        <button type="button" data-a="close">풀이 닫기</button>
+      </div>
+      <div class="lb-prompt" tabindex="0"></div>
+      <div class="lb-sheet"><div class="lb-figure"></div><div class="lb-paper" tabindex="0"></div></div>
+      <ol class="lb-list" aria-live="polite" tabindex="0"></ol>
+      <div class="lb-dock">
+        <button type="button" data-a="prev">이전 단계</button>
+        <button type="button" data-a="play">멈추기</button>
+        <button type="button" data-a="next">다음 단계</button>
+      </div>`;
+    var prompt = document.querySelector('.practice-question:not([hidden])');
+    if (prompt) panel.querySelector('.lb-prompt').replaceChildren(...Array.from(prompt.childNodes, function (n) {return n.cloneNode(true); }));
+
     var nib = document.createElement('div');
     nib.innerHTML = '<svg class="lb-nib" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M2 22l2-7L16 3a2 2 0 013 0l2 2a2 2 0 010 3L9 20z" fill="#ffcf3f" stroke="#2b2b2b" stroke-width="1.4"/><path d="M2 22l2-7 5 5z" fill="#2b2b2b"/></svg>';
     nib = nib.firstChild;
-    el = { card: card, board: board, column: card.closest('.question-column'), grid: card.closest('.study-grid'), sheet: sheet, panel: panel, nib: nib,
-      figure: sheet.querySelector('.lb-figure'), paper: sheet.querySelector('.lb-paper'), list: panel.querySelector('.lb-list'), now: panel.querySelector('.lb-now'), count: panel.querySelector('.lb-head span') };
-    card.append(sheet); board.prepend(panel); document.body.append(nib);
-    card.classList.add('lb-card'); board.classList.add('lb-on');
-    if (el.column) el.column.classList.add('lb-col');
-    if (el.grid) el.grid.classList.add('lb-grid');
-    panel.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b) act(b.dataset.a); });
+    el = {
+      panel: panel, nib: nib, sheet: panel.querySelector('.lb-sheet'), figure: panel.querySelector('.lb-figure'),
+      paper: panel.querySelector('.lb-paper'), list: panel.querySelector('.lb-list'), count: panel.querySelector('.lb-head span'),
+      tools: panel.querySelector('.lb-tools')
+    };
+    panel.append(nib);
+    document.body.append(panel);
+    panel.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    panel.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]');
+      if (!e.target.closest('.lb-tools') || b) el.tools.open = false;
+      if (b) act(b.dataset.a);
+    });
+    panel.showModal();
+    root.addEventListener('resize', adjust);
     document.addEventListener('keydown', onKey);
     return true;
   }
   function onKey(e) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey || e.metaKey || e.ctrlKey) return;
-    if (e.key === 'ArrowRight') act('next'); else if (e.key === 'ArrowLeft') act('prev'); else if (e.key === 'Escape') act('close'); else return;
+    if (e.key === 'ArrowRight') act('next'); else if (e.key === 'ArrowLeft') act('prev'); else if (e.key === 'Escape') { if (el.tools.open) el.tools.open = false; else act('close'); } else return;
     e.preventDefault();
   }
   function btn(a) { return el.panel.querySelector('[data-a="' + a + '"]'); }
@@ -366,7 +427,7 @@
   function figure(q, board, room) {
     var W = board.w, H = board.h, pad = board.pad || [10, 10, 10, 10];
     var vw = W + pad[1] + pad[3], vh = H + pad[0] + pad[2];
-    var wide = room || Math.max(280, el.card.clientWidth - 20), tall = Math.max(260, root.innerHeight * .66);
+    var wide = room || Math.max(280, el.sheet.clientWidth - 12), tall = Math.max(260, root.innerHeight * .66);
     var shown = Math.min(wide, tall * vw / vh, 900), s = shown / vw;
     var img = q.image ? '<image href="' + esc(q.image) + '" width="' + W + '" height="' + H + '"/>' : '';
     if (!q.image && q.svg) {
@@ -394,22 +455,31 @@
     else if (node.classList.contains('lb-ch')) { var t = node.parentNode, i = Array.prototype.indexOf.call(t.children, node); try { p = t.getEndPositionOfChar(Array.from(t.textContent).slice(0, i).join('').length); } catch (e) { return; } }
     else return;
     var sp = new DOMPoint(p.x, p.y).matrixTransform(m);
+    if (el.paper.contains(node)) {
+      var area = el.paper.getBoundingClientRect();
+      if (sp.y > area.bottom || sp.y < area.top) { el.nib.setAttribute('hidden', ''); return; }
+    }
     el.nib.style.left = sp.x + 'px'; el.nib.style.top = sp.y + 'px'; el.nib.removeAttribute('hidden');
   }
-  /* 지금 쓰는 곳이 화면 밖이면 따라 내려간다 */
   function reveal(node) {
-    var b = node.getBoundingClientRect();
-    if (!b.width && !b.height) return;
-    var dock = el.panel.querySelector('.lb-dock'), low = root.innerHeight - (getComputedStyle(dock).position === 'fixed' ? dock.offsetHeight : 0) - 16;
-    var by = b.bottom > low ? b.bottom - low + 60 : b.top < 8 ? b.top - 60 : 0;
-    if (by) root.scrollBy({ top: by, behavior: st.still ? 'auto' : 'smooth' });
+    if (!node || !el.paper.contains(node)) return;
+    var b = node.getBoundingClientRect(), area = el.paper.getBoundingClientRect();
+    if (b.bottom > area.bottom - 3) el.paper.scrollTop += b.bottom - area.bottom + 4;
+    else if (b.top < area.top) el.paper.scrollTop += b.top - area.top - 4;
   }
-  function toTop() { var y = el.card.getBoundingClientRect().top; if (y < 0 || y > root.innerHeight * .5) root.scrollBy({ top: y - 12, behavior: st.still ? 'auto' : 'smooth' }); }
+  function adjust() {
+    if (!el || !st) return;
+    // 재생이 끝난 상태와 회전 직후에도 현재 단계의 마지막 수식이 보이게 한다.
+    var items = el.paper.querySelectorAll('[data-step="' + st.step + '"] .lb-ch, [data-step="' + st.step + '"] .lb-pen, [data-step="' + st.step + '"] .lb-fade');
+    reveal(items[items.length - 1]);
+    var line = el.list.lastElementChild;
+    if (line) el.list.scrollTop = Math.min(el.list.scrollHeight - el.list.clientHeight, line.offsetTop - el.list.offsetTop);
+  }
+  function toTop() { el.paper.scrollTop = 0; }
 
   function sayList(n) {
     el.list.innerHTML = st.board.steps.slice(0, n + 1).map(function (step, i) { return '<li' + (i === n ? ' aria-current="step"' : '') + '>' + esc(step.say) + '</li>'; }).join('');
     el.list.scrollTop = el.list.scrollHeight;
-    el.now.textContent = st.board.steps[n].say; el.now.scrollTop = 0;
   }
 
   /* n 단계를 펜으로 그린다. 앞 단계는 다 그려 두고 뒤 단계는 숨긴다 */
@@ -421,8 +491,9 @@
     });
     sayList(n);
     var lists = itemsOf(n), first = lists.reduce(function (a, l) { return a.concat(l); }, [])[0];
-    if (first) { if (el.figure.contains(first)) toTop(); else reveal(first); }
-    if (!animate) { paint(); if (st.playing) finished(); return; }
+    if (first && n === 0) toTop();
+    if (first) reveal(first);
+    if (!animate) { adjust(); paint(); if (st.playing) finished(); return; }
     /* 그림의 표시를 먼저, 그다음 아래에 쓴다 */
     lists.forEach(function (list) {
       list.forEach(function (node) {
@@ -444,13 +515,13 @@
     if (!st.last) st.last = now;
     st.t += (now - st.last) * st.speed; st.last = now;
     var item;
-    while ((item = st.queue[0]) && st.t >= item.ms) { set(item.node, 1); st.t -= item.ms; st.queue.shift(); if (st.queue[0] && el.paper.contains(st.queue[0].node) && st.queue[0].node.getBoundingClientRect().bottom > root.innerHeight - 90) reveal(st.queue[0].node); }
+    while ((item = st.queue[0]) && st.t >= item.ms) { set(item.node, 1); st.t -= item.ms; st.queue.shift(); if (st.queue[0] && el.paper.contains(st.queue[0].node)) reveal(st.queue[0].node); }
     if (item) {
       var v = st.t / item.ms;
       set(item.node, v); tip(item.node, v);
       st.raf = requestAnimationFrame(tick); return;
     }
-    st.raf = 0; el.nib.setAttribute('hidden', ''); finished();
+    st.raf = 0; el.nib.setAttribute('hidden', ''); adjust(); finished();
   }
   function finished() {
     var more = st.step < st.board.steps.length - 1;
@@ -458,7 +529,7 @@
     paint();
     if (st.playing) st.wait = setTimeout(function () { show(st.step + 1, true); }, Math.max(1500, st.board.steps[st.step].say.length * 55) / st.speed);
   }
-  function flush() { halt(); st.queue.forEach(function (i) { set(i.node, 1); }); st.queue = []; }
+  function flush() { halt(); st.queue.forEach(function (i) { set(i.node, 1); }); st.queue = []; adjust(); }
   function act(a) {
     if (!st) return;
     if (a === 'close') { close(); return; }
