@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const keyName = 'anssaem.books.reader.v2', storeName = 'anssaem.test.v1';
+const keyName = 'anssaem.books.reader.v2', storeName = 'anssaem.test.v2';
 const levels = ['쉬움', '기준', '어려움'];
 
 // [생성기 id, 난이도, 유형 이름, 교재 위치(단원은 id 에서), 핵심]. 권마다 쉬움 6 · 기준 10 · 어려움 4.
@@ -116,7 +116,7 @@ const TESTS = {
 const unitOf = id => +/u(\d+)/.exec(id)[1];
 const bankOf = (test, unit) => (test === 'combi' ? 'geometry' : test) + unit;
 
-const state = { test: 'algebra', round: 1, sheet: [], wrong: new Set(), view: 'test' };
+const state = { test: 'algebra', round: 1, sheet: [], wrong: new Set(), confirmed: false, attempt: null, view: 'test' };
 
 // ── 글과 화면 도구 (문제은행과 같은 표기) ───────────────────
 const tidy = s => String(s ?? '').replace(/\s*˚/g, '°').replace(/＋/g, '+').replace(/＝/g, '=').replace(/－/g, '-').replace(/　/g, ' ');
@@ -173,12 +173,13 @@ $('gate-form').onsubmit = e => { e.preventDefault(); unlock($('gate-code').value
 // ── 1단계: 시험 고르기 ────────────────────────────────
 function renderPick() {
   $('test-list').replaceChildren(...Object.entries(TESTS).map(([id, t]) => {
-    const b = node('button', 'test-card', `<b>${esc(t.label)}</b><span>20문항 · 100점</span><small>${esc(Object.values(t.units).join(' · '))}</small>`);
+    const b = node('button', 'test-card', `<b>${esc(t.label)}</b><span>20문항 · 문항당 5점</span><small>${esc(Object.values(t.units).join(' · '))}</small>`);
     b.type = 'button';
     b.setAttribute('aria-pressed', String(state.test === id));
     b.onclick = () => { state.test = id; renderPick(); };
     return b;
   }));
+  showSaved();
 }
 
 // ── 시험지 만들기 ────────────────────────────────────
@@ -272,12 +273,54 @@ function renderTest() {
 }
 
 // ── 오답 체크 ───────────────────────────────────────
-const storeKey = () => [state.test, state.round, studentName()].join('|');
-const readStore = () => { try { return JSON.parse(localStorage.getItem(storeName)) || {}; } catch { return {}; } };
+// 같은 과목·회차·이름이라도 응시일과 응시 건을 구분한다. 기존 기록은 명시적으로만 불러온다.
+const readStore = name => {
+  try { return JSON.parse(localStorage.getItem(name)) || {}; } catch { return {}; }
+};
+const savedKey = () => JSON.stringify([state.test, $('opt-round').value, studentName(), $('opt-date').value]);
+function savedAttempts() {
+  const list = readStore(storeName)[savedKey()] || [];
+  const legacy = readStore('anssaem.test.v1')[[state.test, $('opt-round').value, studentName()].join('|')];
+  if (Array.isArray(legacy) && legacy.length) list.unshift({ id: 'legacy', wrong: legacy, confirmed: false });
+  return list.reverse();
+}
+function showSaved() {
+  const list = savedAttempts();
+  $('saved-attempts').hidden = !list.length;
+  $('make').textContent = list.length ? '새로 풀기' : '시험지 만들기 →';
+  const numbered = list.filter(a => a.id !== 'legacy').length;
+  $('saved-list').replaceChildren(...list.map((a, i) => {
+    const result = a.confirmed ? (20 - a.wrong.length) * 5 + '점' : '채점 전';
+    const date = a.id === 'legacy' ? '날짜 미상' : $('opt-date').value + ' · ' + (numbered - i) + '번째';
+    return new Option(date + ' · ' + result, a.id);
+  }));
+}
 function saveWrong() {
-  const all = readStore();
-  all[storeKey()] = [...state.wrong];
-  try { localStorage.setItem(storeName, JSON.stringify(all)); } catch {}
+  const all = readStore(storeName), key = savedKey();
+  const attempts = all[key] || [];
+  const current = attempts.find(a => a.id === state.attempt);
+  const record = { id: state.attempt, wrong: [...state.wrong], confirmed: state.confirmed };
+  if (current) Object.assign(current, record);
+  else attempts.push(record);
+  all[key] = attempts;
+  try {
+    localStorage.setItem(storeName, JSON.stringify(all));
+    $('save-warning').hidden = true;
+  } catch { $('save-warning').hidden = false; }
+}
+function clearReport() {
+  for (const id of ['report-summary', 'report-pages', 'similar-pages', 'similar-answers']) $(id).replaceChildren();
+}
+function changeMarks() {
+  state.confirmed = false;
+  clearReport();
+  saveWrong();
+  renderCheck();
+}
+function confirmMarks() {
+  state.confirmed = true;
+  saveWrong();
+  show('report');
 }
 function renderCheck() {
   $('check-grid').replaceChildren(...state.sheet.map(q => {
@@ -285,11 +328,16 @@ function renderCheck() {
     const b = node('button', 'mark' + (on ? ' wrong' : ''), `<b>${q.n}</b><small>${esc(q.name)}</small><i aria-hidden="true">${on ? '✕' : ''}</i>`);
     b.type = 'button';
     b.setAttribute('aria-pressed', String(on));
-    b.setAttribute('aria-label', `${q.n}번 ${on ? '틀림' : '맞음'}`);
-    b.onclick = () => { on ? state.wrong.delete(q.n) : state.wrong.add(q.n); saveWrong(); renderCheck(); $('check-grid').children[q.n - 1].focus(); };
+    b.setAttribute('aria-label', `${q.n}번 ${on ? '틀림' : state.confirmed ? '맞음' : '미선택'}`);
+    b.onclick = () => { on ? state.wrong.delete(q.n) : state.wrong.add(q.n); changeMarks(); $('check-grid').children[q.n - 1].focus(); };
     return b;
   }));
-  $('check-sum').textContent = `틀린 문항 ${state.wrong.size}개 · ${(20 - state.wrong.size) * 5}점`;
+  const count = state.wrong.size;
+  $('check-sum').textContent = (state.confirmed ? '채점 완료' : '채점 전') + ' · 오답 ' + count + '개';
+  $('clear-marks').disabled = count === 0;
+  $('all-correct').hidden = count > 0 || state.confirmed;
+  $('to-report').hidden = !$('all-correct').hidden;
+  $('to-report').textContent = state.confirmed ? '분석지 보기' : '오답 선택 완료';
 }
 
 // ── 분석지 ──────────────────────────────────────────
@@ -359,8 +407,12 @@ function planPages(box, stages, count) {
   }));
 }
 function renderReport() {
+  if (!state.confirmed) return;
   const t = TESTS[state.test], wrong = state.sheet.filter(q => state.wrong.has(q.n)), score = (20 - wrong.length) * 5;
   const units = unitResults(), stages = studyPlan(units), order = stages.flatMap(x => x.list), count = +$('opt-similar').value;
+  const review = units.filter(u => u.missed).map(u => unitLabel(u)).join(' · ');
+  $('report-summary').innerHTML = `<h2>${score}점 <span>정답 ${20 - wrong.length} · 오답 ${wrong.length}</span></h2>
+    <p>${review ? '복습할 단원 · ' + esc(review) : '20문항을 모두 맞혔습니다.'}</p>`;
   const report = node('section', 'paper report', `
     <div class="paper-top"><span>안쌤 경시사고력 · ${esc(title())}</span><span>진단 분석지</span></div>
     <header class="report-head">
@@ -388,11 +440,17 @@ function renderReport() {
   shown($('similar-pages'), () => problemPages($('similar-pages'), '오답 유사문제', cards));
   if (answers.length) shown($('similar-answers'), () => answerPages($('similar-answers'), '유사문제', answers));
   else $('similar-answers').replaceChildren();
-  for (const id of ['print-similar', 'print-similar-answers']) $(id).disabled = !cards.length;
+  $('opt-similar').closest('label').hidden = !cards.length;
+  for (const id of ['print-similar', 'print-similar-answers']) {
+    $(id).disabled = !cards.length;
+    $(id).hidden = !cards.length;
+  }
 }
 
 // ── 화면 전환 ───────────────────────────────────────
 function show(view) {
+  const needsGrading = view === 'report' && !state.confirmed;
+  if (needsGrading) view = 'check';
   state.view = view;
   if (view === 'check') renderCheck();
   if (view === 'report') renderReport();
@@ -400,6 +458,7 @@ function show(view) {
     $('view-' + id).hidden = id !== view;
     $('tab-' + id).setAttribute('aria-selected', String(id === view));
   }
+  if (needsGrading) $('tab-check').focus({preventScroll: true});
   scrollTo(0, 0);
 }
 function showStep(n) {
@@ -411,36 +470,53 @@ function showStep(n) {
 }
 // 풀이 쪽 나누기는 글자 높이를 재므로 인쇄 글꼴이 온 뒤에 한다.
 const fontsReady = () => Promise.all([['400', 'Bank Serif'], ['700', 'Bank Serif'], ['400', 'Bank Sans']].map(([w, f]) => document.fonts.load(`${w} 14px "${f}"`, '가1□'))).catch(() => {});
-$('make').onclick = async () => {
-  const button = $('make');
-  button.disabled = true;
+async function openAttempt(record) {
+  if (!$('opt-date').reportValidity()) return;
+  $('pick-step').inert = true;
+  $('save-warning').hidden = true;
   $('pick-message').textContent = '시험지를 만드는 중이에요…';
   try {
     state.round = +$('opt-round').value;
     await Promise.all([loadUnits(state.test), fontsReady()]);
     state.sheet = buildSheet();
-    state.wrong = new Set(readStore()[storeKey()] || []);
+    state.attempt = record && record.id !== 'legacy' ? record.id : crypto.randomUUID();
+    state.wrong = new Set(record ? record.wrong : []);
+    state.confirmed = !!record?.confirmed;
+    clearReport();
     showStep(2);
     show('test');
     $('view-answers').hidden = true;
     renderTest();
-    $('run-title').textContent = title();
+    $('run-title').textContent = title() + ' · ' + $('opt-date').value;
+    if (record) show(state.confirmed ? 'report' : 'check');
     $('pick-message').textContent = '';
   } catch (e) {
     $('pick-message').textContent = e.message || '시험지를 만들지 못했어요.';
   }
-  button.disabled = false;
+  $('pick-step').inert = false;
+}
+for (const key of ['opt-name', 'opt-date', 'opt-round']) $(key).oninput = showSaved;
+$('make').onclick = () => openAttempt();
+$('resume').onclick = () => {
+  const attempt = savedAttempts().find(a => a.id === $('saved-list').value);
+  if (attempt) openAttempt(attempt);
+  else showSaved();
 };
-$('back').onclick = () => showStep(1);
+$('back').onclick = () => { showSaved(); showStep(1); };
 for (const id of ['test', 'answers', 'check', 'report']) $('tab-' + id).onclick = () => show(id);
-$('to-report').onclick = () => show('report');
-$('clear-marks').onclick = () => { state.wrong.clear(); saveWrong(); renderCheck(); };
+$('to-report').onclick = () => {
+  if (state.confirmed) show('report');
+  else if (state.wrong.size) confirmMarks();
+};
+$('all-correct').onclick = () => { if (!state.wrong.size) confirmMarks(); };
+$('clear-marks').onclick = () => { state.wrong.clear(); changeMarks(); };
 $('opt-similar').onchange = () => renderReport();
 // 브라우저는 「PDF로 저장」할 때 문서 제목을 파일 이름으로 쓴다.
 const printNames = { test: '시험지', answers: '정답풀이', report: '분석지', similar: '분석지_유사문제', 'similar-answers': '유사문제_정답풀이' };
 const pageTitle = document.title;
 const fileName = target => ['안쌤', TESTS[state.test].label, `진단${state.round}회`, studentName(), printNames[target]].filter(Boolean).join('_').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '');
 for (const button of document.querySelectorAll('[data-print-target]')) button.onclick = async () => {
+  if (button.closest('#view-report') && !state.confirmed) return;
   document.body.dataset.print = button.dataset.printTarget;
   await document.fonts.ready;
   document.title = fileName(button.dataset.printTarget);

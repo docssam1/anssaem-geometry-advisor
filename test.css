@@ -1,3 +1,26 @@
+/* 화면의 동작·상태는 파란색으로 구분하고 인쇄 색은 유지한다. */
+@media screen{
+  :root{--ink:#142b48;--muted:#52647b;--line:#d5dfeb;--ground:#f4f7fa}
+  button.primary,#make,#gate button,.tabs button[aria-selected=true]{background:#2158b8;border-color:#2158b8}
+  .pick-step .test-card[aria-pressed=true]{border-color:#2158b8;box-shadow:inset 0 0 0 1px #2158b8;background:#f1f6ff}
+  .pick-step .test-card span{color:#2158b8}
+  .view button,.toolbar button,#resume{min-height:44px;border-radius:8px}
+  .toolbar .tabs{gap:4px}
+  .run-step:has(#tab-check[aria-selected=true]) .pdf-hint{display:none}
+  #save-warning{margin:10px auto;max-width:860px;padding:8px 14px;color:#862332}
+  #report-summary{max-width:210mm;margin:0 auto 16px;padding:16px 18px;border:1px solid var(--line);border-left:4px solid #2158b8;background:#fff}
+  #report-summary h2{margin:0;color:#2158b8;font-size:24px}
+  #report-summary span{margin-left:12px;font-size:16px;color:var(--ink)}
+  #report-summary p{margin:4px 0 0;font-size:16px;word-break:keep-all}
+}
+#saved-attempts{display:flex;align-items:center;flex-wrap:wrap;gap:10px;width:100%;padding-top:14px;border-top:1px solid var(--line)}
+#saved-attempts label{flex-wrap:wrap;max-width:100%}
+#saved-list{max-width:100%;font-size:14px}
+#pick-message:empty{display:none}
+.pick-options input{min-width:0;max-width:100%}
+.pick-options label{max-width:100%;white-space:nowrap}
+.pick-options select,.pick-options input[type=text]{font-size:16px}
+
 /* 진단 테스트 화면. 종이(A4) 모양은 bank.css 를 그대로 쓴다. */
 .pick-step{max-width:1080px;margin:20px auto;padding:0 16px 60px}
 .pick-step .step-head{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px;padding:18px 22px;background:#fff;border:1px solid var(--line)}
@@ -33,7 +56,7 @@
 .mark i{position:absolute;top:6px;right:10px;font-style:normal;font-size:18px;color:#d22d4f}
 .mark.wrong{border-color:#d22d4f;background:#fdeef1}
 .mark.wrong b{color:#d22d4f}
-.check-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.check-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .check-foot strong{margin-right:auto;font-size:17px}
 
 /* 분석지: A4 한 쪽. */
@@ -83,11 +106,27 @@
   .check-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .pick-options #make{margin-left:0;width:100%}
 }
+@media screen and (max-width:600px){
+  .run-step .toolbar .tabs{display:grid;grid-template-columns:1fr 1.18fr 1.1fr 1.6fr;width:100%}
+  .toolbar .tabs button{padding:6px 2px;font-size:clamp(12px,3.6vw,14px);word-break:keep-all}
+  .toolbar #back{padding:6px 8px}
+  .pick-options label{width:100%}
+  .pick-options input[type=text]{flex:1}
+  #saved-attempts button,.check-foot strong{width:100%}
+  #saved-attempts select{width:100%;font-size:13px}
+  .check-foot button{flex:1;padding:6px;white-space:nowrap}
+  .check-foot{gap:8px}
+  .check-grid .mark i{right:3px;top:3px;font-size:14px}
+  .check-grid .mark{min-height:72px}
+  .view{padding:12px 10px 40px}
+  .test-card{padding:12px}
+  .test-card span{font-size:13px}
+}
 @media(max-width:600px){.pick-step .step-head{flex-direction:column;align-items:flex-start}.run-step .toolbar{position:static;padding:10px 12px}}
 @media(max-width:480px){.check-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.check{padding:14px}}
 
 @media print{
-  .pick-step,.view-actions,.pdf-hint,.check,.part{display:none!important}
+  #save-warning,#report-summary,.pick-step,.view-actions,.pdf-hint,.check,.part{display:none!important}
   .view{padding:0}
   body[data-print] .view,body[data-print] .paper-area{display:none!important}
   body[data-print=test] #view-test,body[data-print=test] #test-pages{display:block!important}

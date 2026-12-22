@@ -8,7 +8,7 @@
   <link rel="icon" href="info_logo.png" type="image/png">
   <link rel="stylesheet" href="bank.css?v=3">
   <link rel="stylesheet" href="select.css?v=1">
-  <link rel="stylesheet" href="test.css?v=3">
+  <link rel="stylesheet" href="test.css?v=4">
 </head>
 <body>
   <header class="bank-top">
@@ -33,15 +33,19 @@
   <main class="pick-step" id="pick-step" hidden>
     <header class="step-head">
       <div><span class="kicker">STEP 1</span><h2>어떤 시험을 볼까요?</h2></div>
-      <p>권마다 대표 유형 20문항입니다. 종이로 푼 뒤 틀린 번호만 누르면 분석지와 유사문제가 나옵니다.</p>
+      <p>20문항을 푼 뒤 오답을 확인하면 단원별 결과와 유사문제를 볼 수 있습니다.</p>
     </header>
     <div class="test-list" role="group" aria-label="시험 고르기" id="test-list"></div>
     <div class="pick-options">
       <label>회차 <select id="opt-round"><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option></select></label>
       <label>학생 이름 <input id="opt-name" type="text" maxlength="20" autocomplete="off"></label>
-      <label>응시일 <input id="opt-date" type="date"></label>
+      <label>응시일 <input id="opt-date" type="date" required></label>
       <label class="switch">이름 워터마크 <input id="opt-mark" type="checkbox" checked></label>
       <button type="button" class="primary" id="make">시험지 만들기 →</button>
+      <div id="saved-attempts" hidden>
+        <label>저장한 기록 <select id="saved-list"></select></label>
+        <button type="button" id="resume">이어서 보기</button>
+      </div>
       <p id="pick-message" role="status"></p>
     </div>
   </main>
@@ -58,6 +62,7 @@
       </div>
     </div>
 
+    <p role="status" id="save-warning" hidden>이 브라우저에 기록을 저장할 수 없습니다. 창을 닫기 전에 분석지를 인쇄해 주세요.</p>
     <p class="pdf-hint">파일로 저장하려면 인쇄 창의 대상(프린터)에서 「PDF로 저장」을 고르세요. 아이패드·아이폰은 인쇄 창의 미리보기를 두 손가락으로 벌린 뒤 공유 → 「파일에 저장」입니다.</p>
 
     <div class="view" id="view-test">
@@ -70,17 +75,19 @@
     </div>
     <div class="view" id="view-check" hidden>
       <section class="check">
-        <h2>틀린 번호만 누르세요</h2>
-        <p>누르지 않은 번호는 맞은 것으로 셉니다. 다시 누르면 취소됩니다.</p>
-        <div class="check-grid" id="check-grid"></div>
+        <h2>틀린 문항을 선택하세요</h2>
+        <p>다시 누르면 선택이 풀립니다. 오답이 없으면 ‘모두 맞았어요’를 눌러 주세요.</p>
         <div class="check-foot">
           <strong id="check-sum" role="status"></strong>
           <button type="button" id="clear-marks">모두 지우기</button>
-          <button type="button" class="primary" id="to-report">분석지 만들기 →</button>
+          <button type="button" class="primary" id="all-correct">모두 맞았어요</button>
+          <button type="button" class="primary" id="to-report" hidden>오답 선택 완료</button>
         </div>
+        <div class="check-grid" id="check-grid"></div>
       </section>
     </div>
     <div class="view" id="view-report" hidden>
+      <section id="report-summary" aria-live="polite"></section>
       <div class="view-actions">
         <label>틀린 문항마다 유사문제 <select id="opt-similar"><option value="2">2개</option><option value="3" selected>3개</option><option value="5">5개</option></select></label>
         <button type="button" class="primary" data-print-target="report">분석지 PDF 저장 · 인쇄</button>
@@ -94,6 +101,6 @@
     </div>
   </section>
 
-  <script src="test.js?v=3"></script>
+  <script src="test.js?v=4"></script>
 </body>
 </html>
